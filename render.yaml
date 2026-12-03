@@ -1,7 +1,7 @@
 databases:
   - name: pg-finder-db
-    databaseName: pg_finder
-    user: pg_finder_user
+    databaseName: finder_db
+    user: finder_user
     plan: free
 
 services:
