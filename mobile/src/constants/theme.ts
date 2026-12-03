@@ -1,0 +1,43 @@
+export const LIGHT_THEME = {
+  bg: "#FFF9F5",
+  surface: "#FFFFFF",
+  surfaceMuted: "#FFF7ED",
+  border: "#FED7AA",
+  borderSubtle: "#F3E8DF",
+  primary: "#EA580C",
+  primaryLight: "#F97316",
+  primarySoft: "#FFEDD5",
+  primaryText: "#FFFFFF",
+  text: "#1C1917",
+  textSecondary: "#78716C",
+  textMuted: "#A8A29E",
+  success: "#16A34A",
+  successSoft: "#DCFCE7",
+  danger: "#DC2626",
+  dangerSoft: "#FEE2E2",
+  amber: "#D97706",
+  amberSoft: "#FEF3C7",
+};
+
+export const DARK_THEME = {
+  bg: "#120D0A",
+  surface: "#1E1612",
+  surfaceMuted: "#291D17",
+  border: "#431407",
+  borderSubtle: "#33241C",
+  primary: "#F97316",
+  primaryLight: "#FB923C",
+  primarySoft: "#431407",
+  primaryText: "#FFFFFF",
+  text: "#FFF7ED",
+  textSecondary: "#D6D3D1",
+  textMuted: "#A8A29E",
+  success: "#22C55E",
+  successSoft: "#14532D",
+  danger: "#EF4444",
+  dangerSoft: "#450A0A",
+  amber: "#F59E0B",
+  amberSoft: "#451A03",
+};
+
+export type AppTheme = typeof LIGHT_THEME;

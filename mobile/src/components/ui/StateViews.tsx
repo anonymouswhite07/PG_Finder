@@ -1,19 +1,26 @@
 import React from "react";
 import { Text, View } from "react-native";
-import { AlertCircle, Inbox } from "lucide-react-native";
 
 import { Button } from "@/components/ui/Button";
+import { LordiconIcon } from "@/components/ui/LordiconIcon";
+import { useAppTheme } from "@/components/ui/SafeScreen";
 
 export function PGCardSkeleton() {
+  const theme = useAppTheme();
   return (
-    <View className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 overflow-hidden mb-4 p-3">
-      <View className="h-44 rounded-xl bg-slate-200 dark:bg-slate-800 mb-3" />
-      <View className="h-5 w-2/3 rounded bg-slate-200 dark:bg-slate-800 mb-2" />
-      <View className="h-4 w-1/2 rounded bg-slate-200 dark:bg-slate-800 mb-3" />
-      <View className="flex-row gap-2">
-        <View className="h-6 w-16 rounded-full bg-slate-200 dark:bg-slate-800" />
-        <View className="h-6 w-20 rounded-full bg-slate-200 dark:bg-slate-800" />
-      </View>
+    <View
+      style={{
+        backgroundColor: theme.surface,
+        borderRadius: 20,
+        borderWidth: 1,
+        borderColor: theme.borderSubtle,
+        padding: 14,
+        marginBottom: 14,
+      }}
+    >
+      <View style={{ height: 170, borderRadius: 14, backgroundColor: theme.surfaceMuted, marginBottom: 12 }} />
+      <View style={{ height: 20, width: "66%", borderRadius: 8, backgroundColor: theme.surfaceMuted, marginBottom: 8 }} />
+      <View style={{ height: 14, width: "48%", borderRadius: 8, backgroundColor: theme.surfaceMuted }} />
     </View>
   );
 }
@@ -29,16 +36,27 @@ export function EmptyState({
   actionLabel?: string;
   onAction?: () => void;
 }) {
+  const theme = useAppTheme();
   return (
-    <View className="items-center justify-center py-14 px-6">
-      <View className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 items-center justify-center mb-4">
-        <Inbox size={28} color="#64748B" />
+    <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 48, paddingHorizontal: 24 }}>
+      <View
+        style={{
+          width: 72,
+          height: 72,
+          borderRadius: 36,
+          backgroundColor: theme.primarySoft,
+          alignItems: "center",
+          justifyContent: "center",
+          marginBottom: 16,
+        }}
+      >
+        <LordiconIcon name="compass" size={44} color={theme.primary} />
       </View>
-      <Text className="text-lg font-semibold text-slate-900 dark:text-white text-center mb-1">
+      <Text style={{ fontSize: 18, fontWeight: "700", color: theme.text, textAlign: "center", marginBottom: 6 }}>
         {title}
       </Text>
       {subtitle ? (
-        <Text className="text-sm text-slate-500 dark:text-slate-400 text-center mb-5">
+        <Text style={{ fontSize: 14, color: theme.textSecondary, textAlign: "center", marginBottom: 18, lineHeight: 20 }}>
           {subtitle}
         </Text>
       ) : null}
@@ -56,15 +74,26 @@ export function ErrorState({
   message: string;
   onRetry?: () => void;
 }) {
+  const theme = useAppTheme();
   return (
-    <View className="items-center justify-center py-12 px-6">
-      <View className="w-14 h-14 rounded-full bg-rose-50 dark:bg-rose-950 items-center justify-center mb-3">
-        <AlertCircle size={26} color="#E11D48" />
+    <View style={{ alignItems: "center", justifyContent: "center", paddingVertical: 44, paddingHorizontal: 24 }}>
+      <View
+        style={{
+          width: 64,
+          height: 64,
+          borderRadius: 32,
+          backgroundColor: theme.dangerSoft,
+          alignItems: "center",
+          justifyContent: "center",
+          marginBottom: 14,
+        }}
+      >
+        <LordiconIcon name="shield" size={38} color={theme.danger} />
       </View>
-      <Text className="text-base font-semibold text-slate-900 dark:text-white text-center mb-1">
+      <Text style={{ fontSize: 16, fontWeight: "700", color: theme.text, textAlign: "center", marginBottom: 6 }}>
         Unable to load data
       </Text>
-      <Text className="text-sm text-slate-500 dark:text-slate-400 text-center mb-4">
+      <Text style={{ fontSize: 14, color: theme.textSecondary, textAlign: "center", marginBottom: 16 }}>
         {message}
       </Text>
       {onRetry ? <Button title="Try Again" onPress={onRetry} /> : null}
@@ -88,7 +117,7 @@ export class AppErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <View className="flex-1 bg-slate-50 dark:bg-slate-950 items-center justify-center p-6">
+        <View style={{ flex: 1, backgroundColor: "#FFF9F5", alignItems: "center", justifyContent: "center", padding: 24 }}>
           <ErrorState
             message={this.state.errorMsg || "An unexpected error occurred."}
             onRetry={() => this.setState({ hasError: false, errorMsg: "" })}

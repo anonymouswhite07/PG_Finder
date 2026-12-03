@@ -8,7 +8,7 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
-      "backgroundColor": "#0F172A"
+      "backgroundColor": "#EA580C"
     },
     "ios": {
       "supportsTablet": true,
@@ -44,7 +44,7 @@
       [
         "expo-notifications",
         {
-          "color": "#4F46E5"
+          "color": "#EA580C"
         }
       ],
       "./plugins/withAndroidWidget",

@@ -1,59 +1,97 @@
 import React from "react";
 import { ScrollView, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { Building2, MapPin, ShieldCheck, Sparkles } from "lucide-react-native";
 
 import { Button } from "@/components/ui/Button";
+import { LordiconIcon, LordiconName } from "@/components/ui/LordiconIcon";
+import { SafeScreen, useAppTheme } from "@/components/ui/SafeScreen";
 
 export default function OnboardingScreen() {
   const router = useRouter();
+  const theme = useAppTheme();
 
-  const features = [
+  const features: { icon: LordiconName; title: string; desc: string }[] = [
     {
-      icon: <MapPin size={22} color="#4F46E5" />,
+      icon: "location",
       title: "Location-First Discovery",
       desc: "Automatically find nearby PG hostels or search any locality across India.",
     },
     {
-      icon: <ShieldCheck size={22} color="#10B981" />,
+      icon: "shield",
       title: "PG Trust Score",
       desc: "Transparent 0-100 listing completeness score so you know what details are provided.",
     },
     {
-      icon: <Sparkles size={22} color="#F59E0B" />,
+      icon: "sparkles",
       title: "Compare & Daily Motivation",
       desc: "Side-by-side PG comparison, instant alerts, and daily 8 AM inspiration.",
     },
   ];
 
   return (
-    <SafeAreaView className="flex-1 bg-white dark:bg-slate-950">
-      <ScrollView contentContainerClassName="flex-grow justify-between p-6">
-        <View className="pt-8">
-          <View className="w-16 h-16 rounded-2xl bg-indigo-600 items-center justify-center mb-6">
-            <Building2 size={32} color="#FFFFFF" />
+    <SafeScreen>
+      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "space-between", padding: 24 }}>
+        <View style={{ paddingTop: 16 }}>
+          <View
+            style={{
+              width: 68,
+              height: 68,
+              borderRadius: 22,
+              backgroundColor: theme.primary,
+              alignItems: "center",
+              justifyContent: "center",
+              marginBottom: 22,
+              shadowColor: theme.primary,
+              shadowOpacity: 0.25,
+              shadowRadius: 12,
+              elevation: 5,
+            }}
+          >
+            <LordiconIcon name="building" size={40} color="#FFFFFF" />
           </View>
-          <Text className="text-3xl font-extrabold text-slate-900 dark:text-white leading-tight mb-3">
+          <Text style={{ fontSize: 30, fontWeight: "900", color: theme.text, lineHeight: 36, marginBottom: 10 }}>
             Your Next Home Away From Home
           </Text>
-          <Text className="text-base text-slate-500 dark:text-slate-400 mb-8">
+          <Text style={{ fontSize: 15, color: theme.textSecondary, lineHeight: 22, marginBottom: 28 }}>
             Discover comfortable Paying Guest hostels or list your property with complete privacy and control.
           </Text>
 
           {features.map((f, i) => (
             <View
               key={i}
-              className="flex-row items-start bg-slate-50 dark:bg-slate-900 p-4 rounded-2xl mb-4 border border-slate-100 dark:border-slate-800"
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-start",
+                backgroundColor: theme.surface,
+                padding: 16,
+                borderRadius: 20,
+                marginBottom: 14,
+                borderWidth: 1,
+                borderColor: theme.borderSubtle,
+                shadowColor: theme.primary,
+                shadowOpacity: 0.05,
+                shadowRadius: 8,
+                elevation: 2,
+              }}
             >
-              <View className="w-11 h-11 rounded-xl bg-white dark:bg-slate-800 items-center justify-center mr-3.5 shadow-sm">
-                {f.icon}
+              <View
+                style={{
+                  width: 48,
+                  height: 48,
+                  borderRadius: 14,
+                  backgroundColor: theme.primarySoft,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  marginRight: 14,
+                }}
+              >
+                <LordiconIcon name={f.icon} size={30} color={theme.primary} />
               </View>
-              <View className="flex-1">
-                <Text className="text-base font-bold text-slate-900 dark:text-white mb-0.5">
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 16, fontWeight: "700", color: theme.text, marginBottom: 3 }}>
                   {f.title}
                 </Text>
-                <Text className="text-sm text-slate-500 dark:text-slate-400 leading-5">
+                <Text style={{ fontSize: 13, color: theme.textSecondary, lineHeight: 19 }}>
                   {f.desc}
                 </Text>
               </View>
@@ -61,7 +99,7 @@ export default function OnboardingScreen() {
           ))}
         </View>
 
-        <View className="pt-6 gap-3">
+        <View style={{ paddingTop: 20, gap: 12 }}>
           <Button
             title="Get Started"
             onPress={() => router.push("/(auth)/role-select")}
@@ -73,6 +111,6 @@ export default function OnboardingScreen() {
           />
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </SafeScreen>
   );
 }

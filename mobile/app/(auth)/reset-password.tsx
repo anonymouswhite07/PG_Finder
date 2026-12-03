@@ -1,16 +1,17 @@
 import React, { useState } from "react";
-import { Pressable, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Text, TouchableOpacity, View } from "react-native";
 import { useRouter } from "expo-router";
 import { ArrowLeft } from "lucide-react-native";
 
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { SafeScreen, useAppTheme } from "@/components/ui/SafeScreen";
 import { getApiErrorMessage } from "@/services/api";
 import { authService } from "@/services/auth";
 
 export default function ResetPasswordScreen() {
   const router = useRouter();
+  const theme = useAppTheme();
   const [token, setToken] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -33,18 +34,28 @@ export default function ResetPasswordScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white dark:bg-slate-950 p-6">
-      <Pressable
+    <SafeScreen style={{ padding: 24 }}>
+      <TouchableOpacity
         onPress={() => router.back()}
-        className="mb-6 w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-900 items-center justify-center"
+        style={{
+          marginBottom: 24,
+          width: 42,
+          height: 42,
+          borderRadius: 21,
+          backgroundColor: theme.surface,
+          alignItems: "center",
+          justifyContent: "center",
+          borderWidth: 1,
+          borderColor: theme.borderSubtle,
+        }}
       >
-        <ArrowLeft size={20} color="#475569" />
-      </Pressable>
+        <ArrowLeft size={20} color={theme.primary} />
+      </TouchableOpacity>
 
-      <Text className="text-2xl font-extrabold text-slate-900 dark:text-white mb-2">
+      <Text style={{ fontSize: 26, fontWeight: "900", color: theme.text, marginBottom: 6 }}>
         Reset Password
       </Text>
-      <Text className="text-sm text-slate-500 dark:text-slate-400 mb-6">
+      <Text style={{ fontSize: 14, color: theme.textSecondary, marginBottom: 24 }}>
         Enter the reset token and your new password.
       </Text>
 
@@ -57,14 +68,14 @@ export default function ResetPasswordScreen() {
         onChangeText={setPassword}
       />
 
-      {error ? <Text className="text-rose-500 text-sm mb-3">{error}</Text> : null}
+      {error ? <Text style={{ color: theme.danger, fontSize: 13, marginBottom: 12 }}>{error}</Text> : null}
       {success ? (
-        <View className="bg-emerald-50 dark:bg-emerald-950 p-3 rounded-xl mb-4">
-          <Text className="text-emerald-700 dark:text-emerald-300 text-sm">{success}</Text>
+        <View style={{ backgroundColor: theme.successSoft, padding: 12, borderRadius: 12, marginBottom: 16 }}>
+          <Text style={{ color: theme.success, fontSize: 13, fontWeight: "600" }}>{success}</Text>
         </View>
       ) : null}
 
       <Button title="Update Password" onPress={handleReset} loading={loading} />
-    </SafeAreaView>
+    </SafeScreen>
   );
 }

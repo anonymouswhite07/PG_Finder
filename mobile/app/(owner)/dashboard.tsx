@@ -1,15 +1,15 @@
 import React from "react";
 import { Image, RefreshControl, ScrollView, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { Heart, MapPin, Plus } from "lucide-react-native";
 
 import { DailyQuoteCard } from "@/components/pg/DailyQuoteCard";
 import { TrustScoreCard } from "@/components/pg/TrustScoreCard";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { LordiconIcon } from "@/components/ui/LordiconIcon";
+import { SafeScreen, useAppTheme } from "@/components/ui/SafeScreen";
 import { EmptyState, ErrorState, PGCardSkeleton } from "@/components/ui/StateViews";
 import { getApiErrorMessage } from "@/services/api";
 import { ownerService } from "@/services/owner";
@@ -18,6 +18,7 @@ import { formatGenderLabel, formatRentRange, formatRoomTypeLabel } from "@/utils
 
 export default function OwnerDashboardScreen() {
   const router = useRouter();
+  const theme = useAppTheme();
 
   const dashQuery = useQuery({
     queryKey: ["owner-dashboard"],
@@ -36,71 +37,81 @@ export default function OwnerDashboardScreen() {
 
   if (dashQuery.isLoading) {
     return (
-      <SafeAreaView className="flex-1 bg-slate-50 dark:bg-slate-950 p-5">
+      <SafeScreen style={{ padding: 20 }}>
         <PGCardSkeleton />
         <PGCardSkeleton />
-      </SafeAreaView>
+      </SafeScreen>
     );
   }
 
   if (dashQuery.isError || !dashQuery.data) {
     return (
-      <SafeAreaView className="flex-1 bg-slate-50 dark:bg-slate-950 justify-center">
+      <SafeScreen style={{ justifyContent: "center" }}>
         <ErrorState
           message={getApiErrorMessage(dashQuery.error)}
           onRetry={() => dashQuery.refetch()}
         />
-      </SafeAreaView>
+      </SafeScreen>
     );
   }
 
-  const { owner, listings, total_favourites, daily_quote } = dashQuery.data;
+  const { owner, listings = [], total_favourites = 0, daily_quote } = dashQuery.data;
+  const firstName = owner?.full_name?.split(" ")?.[0] || "Owner";
 
   return (
-    <SafeAreaView className="flex-1 bg-slate-50 dark:bg-slate-950">
+    <SafeScreen>
       <ScrollView
-        contentContainerClassName="p-5 pb-12"
+        contentContainerStyle={{ padding: 20, paddingBottom: 48 }}
         refreshControl={
           <RefreshControl
+            tintColor={theme.primary}
+            colors={[theme.primary]}
             refreshing={dashQuery.isRefetching}
             onRefresh={() => dashQuery.refetch()}
           />
         }
       >
-        <View className="flex-row items-center justify-between mb-4">
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
           <View>
-            <Text className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <Text style={{ fontSize: 12, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.8, color: theme.primary }}>
               PG Owner Portal
             </Text>
-            <Text className="text-2xl font-extrabold text-slate-900 dark:text-white">
-              Hello, {owner.full_name.split(" ")[0]}
+            <Text style={{ fontSize: 24, fontWeight: "900", color: theme.text }}>
+              Hello, {firstName}
             </Text>
           </View>
           <Button
-            title="Add PG"
-            variant="secondary"
+            title="+ Add PG"
             onPress={() => router.push("/(owner)/edit-pg")}
           />
         </View>
 
         <DailyQuoteCard quote={daily_quote} />
 
-        {/* Summary KPI */}
-        <Card className="mb-5 flex-row items-center justify-between">
+        <Card style={{ marginBottom: 20, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
           <View>
-            <Text className="text-xs font-semibold uppercase text-slate-400">
+            <Text style={{ fontSize: 11, fontWeight: "700", textTransform: "uppercase", color: theme.textSecondary }}>
               Total Favourites Across PGs
             </Text>
-            <Text className="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">
+            <Text style={{ fontSize: 32, fontWeight: "900", color: theme.primary, marginTop: 4 }}>
               {total_favourites}
             </Text>
           </View>
-          <View className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950 items-center justify-center">
-            <Heart size={24} color="#E11D48" fill="#E11D48" />
+          <View
+            style={{
+              width: 54,
+              height: 54,
+              borderRadius: 18,
+              backgroundColor: theme.primarySoft,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <LordiconIcon name="heart" size={32} color={theme.primary} />
           </View>
         </Card>
 
-        <Text className="text-lg font-bold text-slate-900 dark:text-white mb-3">
+        <Text style={{ fontSize: 18, fontWeight: "800", color: theme.text, marginBottom: 12 }}>
           Your PG Listings ({listings.length})
         </Text>
 
@@ -113,46 +124,44 @@ export default function OwnerDashboardScreen() {
           />
         ) : (
           listings.map((pg) => (
-            <View key={pg.id} className="mb-5">
+            <View key={pg.id} style={{ marginBottom: 20 }}>
               <Card>
-                {pg.images.length > 0 ? (
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-3">
+                {pg.images?.length > 0 ? (
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
                     {pg.images.map((img) => (
                       <Image
                         key={img.id}
                         source={{ uri: img.image_url }}
-                        className="w-56 h-36 rounded-xl mr-2.5 bg-slate-200"
+                        style={{ width: 220, height: 140, borderRadius: 14, marginRight: 10, backgroundColor: theme.surfaceMuted }}
                         resizeMode="cover"
                       />
                     ))}
                   </ScrollView>
                 ) : null}
 
-                <Text className="text-xl font-bold text-slate-900 dark:text-white mb-1">
+                <Text style={{ fontSize: 20, fontWeight: "800", color: theme.text, marginBottom: 4 }}>
                   {pg.name}
                 </Text>
-                <Text className="text-base font-bold text-emerald-600 dark:text-emerald-400 mb-2">
+                <Text style={{ fontSize: 16, fontWeight: "800", color: theme.primary, marginBottom: 8 }}>
                   {formatRentRange(pg.rent_min, pg.rent_max)}
                 </Text>
 
-                <View className="flex-row items-center mb-3">
-                  <MapPin size={14} color="#64748B" />
-                  <Text className="text-xs text-slate-500 dark:text-slate-400 ml-1 flex-1">
+                <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 12 }}>
+                  <LordiconIcon name="location" size={18} color={theme.primary} />
+                  <Text style={{ fontSize: 13, color: theme.textSecondary, marginLeft: 6, flex: 1 }}>
                     {pg.address}
                   </Text>
                 </View>
 
-                <View className="flex-row flex-wrap gap-2 mb-4">
-                  <Badge label={formatGenderLabel(pg.gender_category)} tone="indigo" />
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 16 }}>
+                  <Badge label={formatGenderLabel(pg.gender_category)} tone="orange" />
                   <Badge label={formatRoomTypeLabel(pg.room_type)} tone="slate" />
                   <Badge
                     label={pg.food_available ? "With Food" : "No Food"}
                     tone={pg.food_available ? "emerald" : "amber"}
                   />
                   {pg.facilities?.wifi ? <Badge label="WiFi" tone="slate" /> : null}
-                  {pg.facilities?.washing_machine ? (
-                    <Badge label="Washing Machine" tone="slate" />
-                  ) : null}
+                  {pg.facilities?.washing_machine ? <Badge label="Washing Machine" tone="slate" /> : null}
                   {pg.facilities?.parking ? <Badge label="Parking" tone="slate" /> : null}
                 </View>
 
@@ -170,6 +179,6 @@ export default function OwnerDashboardScreen() {
           ))
         )}
       </ScrollView>
-    </SafeAreaView>
+    </SafeScreen>
   );
 }

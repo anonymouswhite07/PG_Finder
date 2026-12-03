@@ -1,60 +1,123 @@
 import React from "react";
-import { Pressable, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Text, TouchableOpacity, View } from "react-native";
 import { useRouter } from "expo-router";
-import { ArrowLeft, Building, Search } from "lucide-react-native";
+import { ArrowLeft } from "lucide-react-native";
+
+import { LordiconIcon } from "@/components/ui/LordiconIcon";
+import { SafeScreen, useAppTheme } from "@/components/ui/SafeScreen";
 
 export default function RoleSelectScreen() {
   const router = useRouter();
+  const theme = useAppTheme();
 
   return (
-    <SafeAreaView className="flex-1 bg-slate-50 dark:bg-slate-950 p-6">
-      <Pressable onPress={() => router.back()} className="mb-6 w-10 h-10 rounded-full bg-white dark:bg-slate-900 items-center justify-center border border-slate-200 dark:border-slate-800">
-        <ArrowLeft size={20} color="#475569" />
-      </Pressable>
+    <SafeScreen style={{ padding: 24 }}>
+      <TouchableOpacity
+        onPress={() => router.back()}
+        style={{
+          marginBottom: 24,
+          width: 42,
+          height: 42,
+          borderRadius: 21,
+          backgroundColor: theme.surface,
+          alignItems: "center",
+          justifyContent: "center",
+          borderWidth: 1,
+          borderColor: theme.borderSubtle,
+        }}
+      >
+        <ArrowLeft size={20} color={theme.primary} />
+      </TouchableOpacity>
 
-      <Text className="text-2xl font-extrabold text-slate-900 dark:text-white mb-2">
+      <Text style={{ fontSize: 26, fontWeight: "900", color: theme.text, marginBottom: 6 }}>
         Choose Your Role
       </Text>
-      <Text className="text-sm text-slate-500 dark:text-slate-400 mb-8">
+      <Text style={{ fontSize: 14, color: theme.textSecondary, marginBottom: 28, lineHeight: 20 }}>
         Select how you want to use PG Finder. Each role has a dedicated experience.
       </Text>
 
-      <Pressable
+      <TouchableOpacity
+        activeOpacity={0.85}
         onPress={() => router.push("/(auth)/register-user")}
-        className="bg-white dark:bg-slate-900 rounded-2xl p-5 border-2 border-indigo-500 mb-5 shadow-sm active:opacity-90"
+        style={{
+          backgroundColor: theme.surface,
+          borderRadius: 22,
+          padding: 20,
+          borderWidth: 2,
+          borderColor: theme.primary,
+          marginBottom: 16,
+          shadowColor: theme.primary,
+          shadowOpacity: 0.1,
+          shadowRadius: 10,
+          elevation: 3,
+        }}
       >
-        <View className="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-950 items-center justify-center mb-3">
-          <Search size={24} color="#4F46E5" />
+        <View
+          style={{
+            width: 52,
+            height: 52,
+            borderRadius: 16,
+            backgroundColor: theme.primarySoft,
+            alignItems: "center",
+            justifyContent: "center",
+            marginBottom: 12,
+          }}
+        >
+          <LordiconIcon name="search" size={32} color={theme.primary} />
         </View>
-        <Text className="text-xl font-bold text-slate-900 dark:text-white mb-1">
+        <Text style={{ fontSize: 20, fontWeight: "800", color: theme.text, marginBottom: 4 }}>
           I am Looking for a PG
         </Text>
-        <Text className="text-sm text-slate-500 dark:text-slate-400">
+        <Text style={{ fontSize: 14, color: theme.textSecondary, lineHeight: 20 }}>
           Student or Working Professional — discover nearby PGs, filter by budget & amenities, save favourites, and compare.
         </Text>
-      </Pressable>
+      </TouchableOpacity>
 
-      <Pressable
+      <TouchableOpacity
+        activeOpacity={0.85}
         onPress={() => router.push("/(auth)/register-owner")}
-        className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm active:opacity-90"
+        style={{
+          backgroundColor: theme.surface,
+          borderRadius: 22,
+          padding: 20,
+          borderWidth: 1.5,
+          borderColor: theme.border,
+          shadowColor: theme.primary,
+          shadowOpacity: 0.06,
+          shadowRadius: 8,
+          elevation: 2,
+        }}
       >
-        <View className="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950 items-center justify-center mb-3">
-          <Building size={24} color="#10B981" />
+        <View
+          style={{
+            width: 52,
+            height: 52,
+            borderRadius: 16,
+            backgroundColor: theme.primarySoft,
+            alignItems: "center",
+            justifyContent: "center",
+            marginBottom: 12,
+          }}
+        >
+          <LordiconIcon name="building" size={32} color={theme.primary} />
         </View>
-        <Text className="text-xl font-bold text-slate-900 dark:text-white mb-1">
+        <Text style={{ fontSize: 20, fontWeight: "800", color: theme.text, marginBottom: 4 }}>
           I am a PG Owner
         </Text>
-        <Text className="text-sm text-slate-500 dark:text-slate-400">
+        <Text style={{ fontSize: 14, color: theme.textSecondary, lineHeight: 20 }}>
           List your PG hostel with photos, rent range, facilities, and track interest securely.
         </Text>
-      </Pressable>
+      </TouchableOpacity>
 
-      <Pressable onPress={() => router.push("/(auth)/login")} className="mt-8 items-center">
-        <Text className="text-sm text-slate-600 dark:text-slate-400">
-          Already registered? <Text className="text-indigo-600 font-bold">Sign In</Text>
+      <TouchableOpacity
+        onPress={() => router.push("/(auth)/login")}
+        style={{ marginTop: 28, alignItems: "center" }}
+      >
+        <Text style={{ fontSize: 14, color: theme.textSecondary }}>
+          Already registered?{" "}
+          <Text style={{ color: theme.primary, fontWeight: "700" }}>Sign In</Text>
         </Text>
-      </Pressable>
-    </SafeAreaView>
+      </TouchableOpacity>
+    </SafeScreen>
   );
 }

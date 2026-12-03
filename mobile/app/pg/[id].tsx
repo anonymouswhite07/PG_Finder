@@ -4,31 +4,23 @@ import {
   Dimensions,
   Image,
   Linking,
-  Platform,
-  Pressable,
   ScrollView,
   Share,
   Text,
+  TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import MapView, { Marker } from "react-native-maps";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import {
-  ArrowLeft,
-  CheckCircle2,
-  GitCompare,
-  Heart,
-  MapPin,
-  Phone,
-  Share2,
-} from "lucide-react-native";
+import { ArrowLeft, CheckCircle2, Share2 } from "lucide-react-native";
 
+import { SafePGMap } from "@/components/pg/SafeMapCard";
 import { TrustScoreCard } from "@/components/pg/TrustScoreCard";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { LordiconIcon } from "@/components/ui/LordiconIcon";
+import { SafeScreen, useAppTheme } from "@/components/ui/SafeScreen";
 import { ErrorState } from "@/components/ui/StateViews";
 import { getApiErrorMessage } from "@/services/api";
 import { pgService } from "@/services/pg";
@@ -40,6 +32,7 @@ const { width } = Dimensions.get("window");
 export default function PGDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const theme = useAppTheme();
   const queryClient = useQueryClient();
   const { togglePG, isSelected } = useCompareStore();
 
@@ -64,37 +57,25 @@ export default function PGDetailsScreen() {
 
   if (detailQuery.isLoading) {
     return (
-      <SafeAreaView className="flex-1 bg-slate-50 dark:bg-slate-950 items-center justify-center">
-        <ActivityIndicator size="large" color="#4F46E5" />
-      </SafeAreaView>
+      <SafeScreen style={{ alignItems: "center", justifyContent: "center" }}>
+        <ActivityIndicator size="large" color={theme.primary} />
+      </SafeScreen>
     );
   }
 
   if (detailQuery.isError || !detailQuery.data) {
     return (
-      <SafeAreaView className="flex-1 bg-slate-50 dark:bg-slate-950 justify-center">
+      <SafeScreen style={{ justifyContent: "center" }}>
         <ErrorState
           message={getApiErrorMessage(detailQuery.error)}
           onRetry={() => detailQuery.refetch()}
         />
-      </SafeAreaView>
+      </SafeScreen>
     );
   }
 
   const pg = detailQuery.data;
   const compared = isSelected(pg.id);
-
-  const openInMaps = () => {
-    if (pg.latitude && pg.longitude) {
-      const url = Platform.select({
-        ios: `maps:0,0?q=${pg.name}@${pg.latitude},${pg.longitude}`,
-        android: `geo:${pg.latitude},${pg.longitude}?q=${pg.latitude},${pg.longitude}(${encodeURIComponent(pg.name)})`,
-      });
-      if (url) Linking.openURL(url);
-    } else {
-      Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(pg.address)}`);
-    }
-  };
 
   const handleShare = async () => {
     await Share.share({
@@ -113,71 +94,97 @@ export default function PGDetailsScreen() {
   ];
 
   return (
-    <SafeAreaView className="flex-1 bg-slate-50 dark:bg-slate-950">
-      <ScrollView contentContainerClassName="pb-28">
+    <SafeScreen>
+      <ScrollView contentContainerStyle={{ paddingBottom: 110 }}>
         {/* Photo Gallery */}
-        <View className="relative h-72 bg-slate-200 dark:bg-slate-800">
+        <View style={{ position: "relative", height: 280, backgroundColor: theme.surfaceMuted }}>
           {pg.images.length > 0 ? (
             <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false}>
               {pg.images.map((img) => (
                 <Image
                   key={img.id}
                   source={{ uri: img.image_url }}
-                  style={{ width, height: 288 }}
+                  style={{ width, height: 280 }}
                   resizeMode="cover"
                 />
               ))}
             </ScrollView>
           ) : (
-            <View className="flex-1 items-center justify-center">
-              <Text className="text-slate-500">No Photos Uploaded</Text>
+            <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+              <LordiconIcon name="building" size={56} color={theme.primary} />
+              <Text style={{ color: theme.textSecondary, marginTop: 6 }}>No Photos Uploaded</Text>
             </View>
           )}
 
-          <Pressable
+          <TouchableOpacity
             onPress={() => router.back()}
-            className="absolute top-4 left-4 w-10 h-10 rounded-full bg-black/50 items-center justify-center"
+            style={{
+              position: "absolute",
+              top: 16,
+              left: 16,
+              width: 42,
+              height: 42,
+              borderRadius: 21,
+              backgroundColor: "rgba(28,25,23,0.55)",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
           >
             <ArrowLeft size={20} color="#FFFFFF" />
-          </Pressable>
+          </TouchableOpacity>
 
-          <View className="absolute top-4 right-4 flex-row gap-2">
-            <Pressable
+          <View style={{ position: "absolute", top: 16, right: 16, flexDirection: "row", gap: 8 }}>
+            <TouchableOpacity
               onPress={handleShare}
-              className="w-10 h-10 rounded-full bg-black/50 items-center justify-center"
+              style={{
+                width: 42,
+                height: 42,
+                borderRadius: 21,
+                backgroundColor: "rgba(28,25,23,0.55)",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
             >
               <Share2 size={18} color="#FFFFFF" />
-            </Pressable>
-            <Pressable
+            </TouchableOpacity>
+            <TouchableOpacity
               onPress={() => favMutation.mutate(pg.is_favourite)}
-              className="w-10 h-10 rounded-full bg-white/90 items-center justify-center"
+              style={{
+                width: 42,
+                height: 42,
+                borderRadius: 21,
+                backgroundColor: "rgba(255,255,255,0.95)",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
             >
-              <Heart
-                size={19}
-                color={pg.is_favourite ? "#E11D48" : "#475569"}
-                fill={pg.is_favourite ? "#E11D48" : "transparent"}
+              <LordiconIcon
+                name="heart"
+                size={24}
+                color={pg.is_favourite ? theme.primary : theme.textMuted}
+                loop={pg.is_favourite}
               />
-            </Pressable>
+            </TouchableOpacity>
           </View>
         </View>
 
-        <View className="p-5">
-          <Text className="text-2xl font-extrabold text-slate-900 dark:text-white mb-1">
+        <View style={{ padding: 20 }}>
+          <Text style={{ fontSize: 24, fontWeight: "900", color: theme.text, marginBottom: 4 }}>
             {pg.name}
           </Text>
-          <Text className="text-lg font-bold text-indigo-600 dark:text-indigo-400 mb-2">
+          <Text style={{ fontSize: 18, fontWeight: "800", color: theme.primary, marginBottom: 10 }}>
             {formatRentRange(pg.rent_min, pg.rent_max)}
           </Text>
 
-          <View className="flex-row items-start mb-4">
-            <MapPin size={16} color="#64748B" style={{ marginTop: 2 }} />
-            <Text className="text-sm text-slate-600 dark:text-slate-300 ml-1.5 flex-1">
+          <View style={{ flexDirection: "row", alignItems: "flex-start", marginBottom: 14 }}>
+            <LordiconIcon name="location" size={20} color={theme.primary} />
+            <Text style={{ fontSize: 14, color: theme.textSecondary, marginLeft: 6, flex: 1, lineHeight: 20 }}>
               {pg.address}
             </Text>
           </View>
 
-          <View className="flex-row flex-wrap gap-2 mb-5">
-            <Badge label={formatGenderLabel(pg.gender_category)} tone="indigo" />
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 18 }}>
+            <Badge label={formatGenderLabel(pg.gender_category)} tone="orange" />
             <Badge label={formatRoomTypeLabel(pg.room_type)} tone="slate" />
             <Badge
               label={pg.food_available ? "With Food" : "Without Food"}
@@ -187,37 +194,37 @@ export default function PGDetailsScreen() {
           </View>
 
           {pg.description ? (
-            <Card className="mb-4">
-              <Text className="text-base font-bold text-slate-900 dark:text-white mb-1.5">
+            <Card style={{ marginBottom: 16 }}>
+              <Text style={{ fontSize: 16, fontWeight: "800", color: theme.text, marginBottom: 6 }}>
                 About this PG
               </Text>
-              <Text className="text-sm text-slate-600 dark:text-slate-300 leading-5">
+              <Text style={{ fontSize: 14, color: theme.textSecondary, lineHeight: 21 }}>
                 {pg.description}
               </Text>
             </Card>
           ) : null}
 
-          {/* PG Trust Score */}
           <TrustScoreCard score={pg.trust_score} breakdown={pg.trust_breakdown} />
 
-          {/* Facilities */}
-          <Card className="mb-4">
-            <Text className="text-base font-bold text-slate-900 dark:text-white mb-3">
+          <Card style={{ marginBottom: 16 }}>
+            <Text style={{ fontSize: 16, fontWeight: "800", color: theme.text, marginBottom: 12 }}>
               Facilities & Amenities
             </Text>
-            <View className="flex-row flex-wrap gap-y-2.5">
+            <View style={{ flexDirection: "row", flexWrap: "wrap", rowGap: 10 }}>
               {facilityItems.map((item) => (
-                <View key={item.label} className="w-1/2 flex-row items-center">
+                <View key={item.label} style={{ width: "50%", flexDirection: "row", alignItems: "center" }}>
                   <CheckCircle2
                     size={16}
-                    color={item.enabled ? "#10B981" : "#CBD5E1"}
+                    color={item.enabled ? theme.success : theme.textMuted}
                   />
                   <Text
-                    className={`ml-2 text-sm ${
-                      item.enabled
-                        ? "text-slate-800 dark:text-slate-200 font-medium"
-                        : "text-slate-400 line-through"
-                    }`}
+                    style={{
+                      marginLeft: 8,
+                      fontSize: 13,
+                      fontWeight: item.enabled ? "600" : "400",
+                      color: item.enabled ? theme.text : theme.textMuted,
+                      textDecorationLine: item.enabled ? "none" : "line-through",
+                    }}
                   >
                     {item.label}
                   </Text>
@@ -225,7 +232,7 @@ export default function PGDetailsScreen() {
               ))}
             </View>
             {pg.facilities?.other_facilities?.length ? (
-              <View className="flex-row flex-wrap gap-2 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: theme.borderSubtle }}>
                 {pg.facilities.other_facilities.map((extra, idx) => (
                   <Badge key={idx} label={extra} tone="slate" />
                 ))}
@@ -233,52 +240,43 @@ export default function PGDetailsScreen() {
             ) : null}
           </Card>
 
-          {/* Map Preview */}
-          <Card className="mb-4 p-0 overflow-hidden">
-            {pg.latitude && pg.longitude ? (
-              <MapView
-                style={{ height: 170, width: "100%" }}
-                initialRegion={{
-                  latitude: pg.latitude,
-                  longitude: pg.longitude,
-                  latitudeDelta: 0.015,
-                  longitudeDelta: 0.015,
-                }}
-                scrollEnabled={false}
-              >
-                <Marker
-                  coordinate={{ latitude: pg.latitude, longitude: pg.longitude }}
-                  title={pg.name}
-                />
-              </MapView>
-            ) : null}
-            <View className="p-3 flex-row items-center justify-between">
-              <Text className="text-xs text-slate-500">
-                {pg.locality}, {pg.city}
-              </Text>
-              <Pressable onPress={openInMaps}>
-                <Text className="text-xs font-bold text-indigo-600">Open in Maps</Text>
-              </Pressable>
-            </View>
-          </Card>
+          <SafePGMap
+            latitude={pg.latitude}
+            longitude={pg.longitude}
+            title={pg.name}
+            address={pg.address}
+            locality={pg.locality}
+            city={pg.city}
+          />
 
-          {/* Contact */}
           <Card>
-            <Text className="text-base font-bold text-slate-900 dark:text-white mb-2">
+            <Text style={{ fontSize: 16, fontWeight: "800", color: theme.text, marginBottom: 8 }}>
               Contact Details
             </Text>
-            <Text className="text-sm text-slate-600 dark:text-slate-300">
+            <Text style={{ fontSize: 14, color: theme.textSecondary }}>
               Phone: {pg.contact_phone}
             </Text>
-            <Text className="text-sm text-slate-600 dark:text-slate-300 mt-1">
+            <Text style={{ fontSize: 14, color: theme.textSecondary, marginTop: 4 }}>
               Email: {pg.contact_email}
             </Text>
           </Card>
         </View>
       </ScrollView>
 
-      {/* Bottom Action Bar */}
-      <View className="absolute bottom-0 left-0 right-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 p-4 flex-row gap-3">
+      <View
+        style={{
+          position: "absolute",
+          bottom: 0,
+          left: 0,
+          right: 0,
+          backgroundColor: theme.surface,
+          borderTopWidth: 1,
+          borderTopColor: theme.borderSubtle,
+          padding: 16,
+          flexDirection: "row",
+          gap: 12,
+        }}
+      >
         <Button
           title={compared ? "In Compare" : "Compare"}
           variant="outline"
@@ -286,14 +284,14 @@ export default function PGDetailsScreen() {
             togglePG(pg);
             if (!compared) router.push("/pg/compare");
           }}
-          className="flex-1"
+          style={{ flex: 1 }}
         />
         <Button
           title="Contact Owner"
           onPress={() => Linking.openURL(`tel:${pg.contact_phone}`)}
-          className="flex-1"
+          style={{ flex: 1 }}
         />
       </View>
-    </SafeAreaView>
+    </SafeScreen>
   );
 }

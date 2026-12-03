@@ -1,19 +1,25 @@
 import React, { useEffect, useState } from "react";
-import { FlatList, Pressable, RefreshControl, Text, TextInput, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { FlatList, Platform, RefreshControl, Text, TextInput, TouchableOpacity, View } from "react-native";
 import MapView, { Marker } from "react-native-maps";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { List, Map, Search, SlidersHorizontal } from "lucide-react-native";
+import { List, Map as MapIcon } from "lucide-react-native";
 
 import { FilterSheet } from "@/components/pg/FilterSheet";
 import { PGCard } from "@/components/pg/PGCard";
+import { LordiconIcon } from "@/components/ui/LordiconIcon";
+import { SafeScreen, useAppTheme } from "@/components/ui/SafeScreen";
 import { EmptyState, ErrorState, PGCardSkeleton } from "@/components/ui/StateViews";
 import { getApiErrorMessage } from "@/services/api";
 import { PGFilterParams, pgService } from "@/services/pg";
 
+const HAS_REAL_MAPS_KEY =
+  Boolean(process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY) &&
+  process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY !== "your-google-maps-api-key";
+
 export default function ExploreScreen() {
   const router = useRouter();
+  const theme = useAppTheme();
   const params = useLocalSearchParams<{ q?: string; maxRent?: string }>();
   const queryClient = useQueryClient();
 
@@ -60,71 +66,122 @@ export default function ExploreScreen() {
   const totalPages = query.data?.pages ?? 1;
 
   return (
-    <SafeAreaView className="flex-1 bg-slate-50 dark:bg-slate-950">
-      <View className="px-5 pt-4 pb-3 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800">
-        <View className="flex-row items-center justify-between mb-3">
-          <Text className="text-xl font-extrabold text-slate-900 dark:text-white">
+    <SafeScreen>
+      <View
+        style={{
+          paddingHorizontal: 20,
+          paddingTop: 14,
+          paddingBottom: 14,
+          backgroundColor: theme.surface,
+          borderBottomWidth: 1,
+          borderBottomColor: theme.borderSubtle,
+        }}
+      >
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+          <Text style={{ fontSize: 20, fontWeight: "900", color: theme.text }}>
             All PG Hostels
           </Text>
-          <View className="flex-row gap-2">
-            <Pressable
+          <View style={{ flexDirection: "row", gap: 8 }}>
+            <TouchableOpacity
               onPress={() => setMapMode((m) => !m)}
-              className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 flex-row items-center"
+              style={{
+                paddingHorizontal: 12,
+                paddingVertical: 7,
+                borderRadius: 12,
+                backgroundColor: theme.primarySoft,
+                flexDirection: "row",
+                alignItems: "center",
+              }}
             >
-              {mapMode ? <List size={16} color="#4F46E5" /> : <Map size={16} color="#4F46E5" />}
-              <Text className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 ml-1">
+              {mapMode ? <List size={16} color={theme.primary} /> : <MapIcon size={16} color={theme.primary} />}
+              <Text style={{ fontSize: 12, fontWeight: "700", color: theme.primary, marginLeft: 5 }}>
                 {mapMode ? "List" : "Map"}
               </Text>
-            </Pressable>
-            <Pressable
+            </TouchableOpacity>
+            <TouchableOpacity
               onPress={() => setShowFilters(true)}
-              className="px-3 py-1.5 rounded-xl bg-indigo-600 flex-row items-center"
+              style={{
+                paddingHorizontal: 12,
+                paddingVertical: 7,
+                borderRadius: 12,
+                backgroundColor: theme.primary,
+                flexDirection: "row",
+                alignItems: "center",
+              }}
             >
-              <SlidersHorizontal size={15} color="#FFFFFF" />
-              <Text className="text-xs font-semibold text-white ml-1">Filters</Text>
-            </Pressable>
+              <LordiconIcon name="sliders" size={18} color="#FFFFFF" />
+              <Text style={{ fontSize: 12, fontWeight: "700", color: "#FFFFFF", marginLeft: 4 }}>
+                Filters
+              </Text>
+            </TouchableOpacity>
           </View>
         </View>
 
-        <View className="flex-row items-center bg-slate-100 dark:bg-slate-800 rounded-xl px-3 h-11">
-          <Search size={17} color="#94A3B8" />
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            backgroundColor: theme.bg,
+            borderRadius: 14,
+            borderWidth: 1,
+            borderColor: theme.borderSubtle,
+            paddingHorizontal: 12,
+            height: 44,
+          }}
+        >
+          <LordiconIcon name="search" size={20} color={theme.primary} />
           <TextInput
             placeholder="Search by PG name, city, or locality..."
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={theme.textMuted}
             value={search}
             onChangeText={(v) => {
               setSearch(v);
               setPage(1);
             }}
-            className="flex-1 ml-2 text-slate-900 dark:text-white text-sm"
+            style={{ flex: 1, marginLeft: 8, color: theme.text, fontSize: 14 }}
           />
         </View>
       </View>
 
       {mapMode ? (
-        <MapView
-          style={{ flex: 1 }}
-          initialRegion={{
-            latitude: items[0]?.latitude || 12.9716,
-            longitude: items[0]?.longitude || 80.2206,
-            latitudeDelta: 0.15,
-            longitudeDelta: 0.15,
-          }}
-        >
-          {items
-            .filter((p) => p.latitude && p.longitude)
-            .map((pg) => (
-              <Marker
-                key={pg.id}
-                coordinate={{ latitude: pg.latitude!, longitude: pg.longitude! }}
-                title={pg.name}
-                description={`Rs. ${pg.rent_min} - Rs. ${pg.rent_max}`}
-                onCalloutPress={() => router.push(`/pg/${pg.id}`)}
-              />
-            ))}
-        </MapView>
+        Platform.OS === "ios" || HAS_REAL_MAPS_KEY ? (
+          <MapView
+            style={{ flex: 1 }}
+            initialRegion={{
+              latitude: items[0]?.latitude || 12.9716,
+              longitude: items[0]?.longitude || 80.2206,
+              latitudeDelta: 0.15,
+              longitudeDelta: 0.15,
+            }}
+          >
+            {items
+              .filter((p) => p.latitude && p.longitude)
+              .map((pg) => (
+                <Marker
+                  key={pg.id}
+                  coordinate={{ latitude: pg.latitude!, longitude: pg.longitude! }}
+                  title={pg.name}
+                  description={`Rs. ${pg.rent_min} - Rs. ${pg.rent_max}`}
+                  onCalloutPress={() => router.push(`/pg/${pg.id}`)}
+                />
+              ))}
+          </MapView>
+        ) : (
+          <View style={{ flex: 1, padding: 20 }}>
+            <Text style={{ fontSize: 14, fontWeight: "700", color: theme.text, marginBottom: 12 }}>
+              PG Locations ({items.length}) — Add EXPO_PUBLIC_GOOGLE_MAPS_API_KEY for live map tiles
+            </Text>
+            <FlatList
+              data={items}
+              keyExtractor={(item) => item.id}
+              renderItem={({ item }) => (
+                <PGCard pg={item} onPress={() => router.push(`/pg/${item.id}`)} />
+              )}
+            />
+          </View>
+        )
       ) : query.isLoading ? (
-        <View className="p-5">
+        <View style={{ padding: 20 }}>
           <PGCardSkeleton />
           <PGCardSkeleton />
         </View>
@@ -140,6 +197,8 @@ export default function ExploreScreen() {
           contentContainerStyle={{ padding: 20, paddingBottom: 32 }}
           refreshControl={
             <RefreshControl
+              tintColor={theme.primary}
+              colors={[theme.primary]}
               refreshing={query.isRefetching}
               onRefresh={() => query.refetch()}
             />
@@ -167,32 +226,40 @@ export default function ExploreScreen() {
           )}
           ListFooterComponent={
             totalPages > 1 ? (
-              <View className="flex-row items-center justify-center gap-4 mt-2">
-                <Pressable
+              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 14, marginTop: 8 }}>
+                <TouchableOpacity
                   disabled={page <= 1}
                   onPress={() => setPage((p) => Math.max(1, p - 1))}
-                  className={`px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 ${
-                    page <= 1 ? "opacity-40" : ""
-                  }`}
+                  style={{
+                    paddingHorizontal: 16,
+                    paddingVertical: 8,
+                    borderRadius: 12,
+                    backgroundColor: theme.surface,
+                    borderWidth: 1,
+                    borderColor: theme.borderSubtle,
+                    opacity: page <= 1 ? 0.4 : 1,
+                  }}
                 >
-                  <Text className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                    Previous
-                  </Text>
-                </Pressable>
-                <Text className="text-xs font-semibold text-slate-500">
+                  <Text style={{ fontSize: 12, fontWeight: "700", color: theme.text }}>Previous</Text>
+                </TouchableOpacity>
+                <Text style={{ fontSize: 12, fontWeight: "700", color: theme.textSecondary }}>
                   Page {page} of {totalPages}
                 </Text>
-                <Pressable
+                <TouchableOpacity
                   disabled={page >= totalPages}
                   onPress={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className={`px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 ${
-                    page >= totalPages ? "opacity-40" : ""
-                  }`}
+                  style={{
+                    paddingHorizontal: 16,
+                    paddingVertical: 8,
+                    borderRadius: 12,
+                    backgroundColor: theme.surface,
+                    borderWidth: 1,
+                    borderColor: theme.borderSubtle,
+                    opacity: page >= totalPages ? 0.4 : 1,
+                  }}
                 >
-                  <Text className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                    Next
-                  </Text>
-                </Pressable>
+                  <Text style={{ fontSize: 12, fontWeight: "700", color: theme.text }}>Next</Text>
+                </TouchableOpacity>
               </View>
             ) : null
           }
@@ -208,6 +275,6 @@ export default function ExploreScreen() {
           setPage(1);
         }}
       />
-    </SafeAreaView>
+    </SafeScreen>
   );
 }

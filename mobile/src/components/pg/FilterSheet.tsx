@@ -1,8 +1,9 @@
 import React, { useState } from "react";
-import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Modal, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { X } from "lucide-react-native";
 
 import { Button } from "@/components/ui/Button";
+import { useAppTheme } from "@/components/ui/SafeScreen";
 import { PGFilterParams } from "@/services/pg";
 
 interface FilterSheetProps {
@@ -13,6 +14,7 @@ interface FilterSheetProps {
 }
 
 export function FilterSheet({ visible, initialFilters, onClose, onApply }: FilterSheetProps) {
+  const theme = useAppTheme();
   const [gender, setGender] = useState(initialFilters.gender || "");
   const [roomType, setRoomType] = useState(initialFilters.room_type || "");
   const [food, setFood] = useState<boolean | undefined>(initialFilters.food);
@@ -31,18 +33,24 @@ export function FilterSheet({ visible, initialFilters, onClose, onApply }: Filte
     active: boolean;
     onPress: () => void;
   }) => (
-    <Pressable
+    <TouchableOpacity
+      activeOpacity={0.8}
       onPress={onPress}
-      className={`px-3.5 py-2 rounded-xl border mr-2 mb-2 ${
-        active
-          ? "bg-indigo-600 border-indigo-600"
-          : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700"
-      }`}
+      style={{
+        paddingHorizontal: 14,
+        paddingVertical: 8,
+        borderRadius: 12,
+        borderWidth: 1.5,
+        marginRight: 8,
+        marginBottom: 8,
+        backgroundColor: active ? theme.primary : theme.surfaceMuted,
+        borderColor: active ? theme.primary : theme.borderSubtle,
+      }}
     >
-      <Text className={`text-xs font-semibold ${active ? "text-white" : "text-slate-700 dark:text-slate-300"}`}>
+      <Text style={{ fontSize: 12, fontWeight: "700", color: active ? "#FFFFFF" : theme.text }}>
         {label}
       </Text>
-    </Pressable>
+    </TouchableOpacity>
   );
 
   const handleReset = () => {
@@ -58,18 +66,28 @@ export function FilterSheet({ visible, initialFilters, onClose, onApply }: Filte
 
   return (
     <Modal visible={visible} animationType="slide" transparent>
-      <View className="flex-1 bg-black/50 justify-end">
-        <View className="bg-white dark:bg-slate-900 rounded-t-3xl max-h-[85%] p-5">
-          <View className="flex-row items-center justify-between mb-4">
-            <Text className="text-lg font-bold text-slate-900 dark:text-white">Filter & Sort PGs</Text>
-            <Pressable onPress={onClose} hitSlop={10}>
-              <X size={22} color="#64748B" />
-            </Pressable>
+      <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.45)", justifyContent: "flex-end" }}>
+        <View
+          style={{
+            backgroundColor: theme.surface,
+            borderTopLeftRadius: 28,
+            borderTopRightRadius: 28,
+            maxHeight: "85%",
+            padding: 20,
+          }}
+        >
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
+            <Text style={{ fontSize: 18, fontWeight: "800", color: theme.text }}>Filter & Sort PGs</Text>
+            <TouchableOpacity onPress={onClose} hitSlop={10}>
+              <X size={22} color={theme.textSecondary} />
+            </TouchableOpacity>
           </View>
 
           <ScrollView showsVerticalScrollIndicator={false}>
-            <Text className="text-xs font-semibold uppercase text-slate-500 mb-2">Gender</Text>
-            <View className="flex-row flex-wrap mb-3">
+            <Text style={{ fontSize: 11, fontWeight: "700", textTransform: "uppercase", color: theme.textSecondary, marginBottom: 8 }}>
+              Gender
+            </Text>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", marginBottom: 12 }}>
               {[
                 { label: "All", val: "" },
                 { label: "Boys", val: "boys" },
@@ -80,8 +98,10 @@ export function FilterSheet({ visible, initialFilters, onClose, onApply }: Filte
               ))}
             </View>
 
-            <Text className="text-xs font-semibold uppercase text-slate-500 mb-2">Room Type</Text>
-            <View className="flex-row flex-wrap mb-3">
+            <Text style={{ fontSize: 11, fontWeight: "700", textTransform: "uppercase", color: theme.textSecondary, marginBottom: 8 }}>
+              Room Type
+            </Text>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", marginBottom: 12 }}>
               {[
                 { label: "All", val: "" },
                 { label: "AC", val: "ac" },
@@ -91,52 +111,89 @@ export function FilterSheet({ visible, initialFilters, onClose, onApply }: Filte
               ))}
             </View>
 
-            <Text className="text-xs font-semibold uppercase text-slate-500 mb-2">Food Availability</Text>
-            <View className="flex-row flex-wrap mb-3">
+            <Text style={{ fontSize: 11, fontWeight: "700", textTransform: "uppercase", color: theme.textSecondary, marginBottom: 8 }}>
+              Food Availability
+            </Text>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", marginBottom: 12 }}>
               <Chip label="Any" active={food === undefined} onPress={() => setFood(undefined)} />
               <Chip label="With Food" active={food === true} onPress={() => setFood(true)} />
               <Chip label="Without Food" active={food === false} onPress={() => setFood(false)} />
             </View>
 
-            <Text className="text-xs font-semibold uppercase text-slate-500 mb-2">Sharing Type</Text>
-            <View className="flex-row flex-wrap mb-3">
+            <Text style={{ fontSize: 11, fontWeight: "700", textTransform: "uppercase", color: theme.textSecondary, marginBottom: 8 }}>
+              Sharing Type
+            </Text>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", marginBottom: 12 }}>
               <Chip label="Any" active={sharing === undefined} onPress={() => setSharing(undefined)} />
               {[1, 2, 3, 4].map((s) => (
                 <Chip key={s} label={`${s} Sharing`} active={sharing === s} onPress={() => setSharing(s)} />
               ))}
             </View>
 
-            <Text className="text-xs font-semibold uppercase text-slate-500 mb-2">Monthly Rent Range (INR)</Text>
-            <View className="flex-row gap-3 mb-4">
+            <Text style={{ fontSize: 11, fontWeight: "700", textTransform: "uppercase", color: theme.textSecondary, marginBottom: 8 }}>
+              Monthly Rent Range (INR)
+            </Text>
+            <View style={{ flexDirection: "row", gap: 10, marginBottom: 14 }}>
               <TextInput
                 placeholder="Min (e.g. 5000)"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor={theme.textMuted}
                 keyboardType="numeric"
                 value={minRent}
                 onChangeText={setMinRent}
-                className="flex-1 h-11 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                style={{
+                  flex: 1,
+                  height: 44,
+                  paddingHorizontal: 12,
+                  borderRadius: 12,
+                  backgroundColor: theme.bg,
+                  borderWidth: 1,
+                  borderColor: theme.borderSubtle,
+                  color: theme.text,
+                }}
               />
               <TextInput
                 placeholder="Max (e.g. 15000)"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor={theme.textMuted}
                 keyboardType="numeric"
                 value={maxRent}
                 onChangeText={setMaxRent}
-                className="flex-1 h-11 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                style={{
+                  flex: 1,
+                  height: 44,
+                  paddingHorizontal: 12,
+                  borderRadius: 12,
+                  backgroundColor: theme.bg,
+                  borderWidth: 1,
+                  borderColor: theme.borderSubtle,
+                  color: theme.text,
+                }}
               />
             </View>
 
-            <Text className="text-xs font-semibold uppercase text-slate-500 mb-2">Location / Area</Text>
+            <Text style={{ fontSize: 11, fontWeight: "700", textTransform: "uppercase", color: theme.textSecondary, marginBottom: 8 }}>
+              Location / Area
+            </Text>
             <TextInput
               placeholder="e.g. Pallavaram, Velachery, Adyar"
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={theme.textMuted}
               value={locality}
               onChangeText={setLocality}
-              className="h-11 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white mb-4"
+              style={{
+                height: 44,
+                paddingHorizontal: 12,
+                borderRadius: 12,
+                backgroundColor: theme.bg,
+                borderWidth: 1,
+                borderColor: theme.borderSubtle,
+                color: theme.text,
+                marginBottom: 14,
+              }}
             />
 
-            <Text className="text-xs font-semibold uppercase text-slate-500 mb-2">Sort By</Text>
-            <View className="flex-row flex-wrap mb-5">
+            <Text style={{ fontSize: 11, fontWeight: "700", textTransform: "uppercase", color: theme.textSecondary, marginBottom: 8 }}>
+              Sort By
+            </Text>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", marginBottom: 18 }}>
               {[
                 { label: "Newest", val: "newest" },
                 { label: "Rent: Low to High", val: "rent_asc" },
@@ -148,8 +205,8 @@ export function FilterSheet({ visible, initialFilters, onClose, onApply }: Filte
             </View>
           </ScrollView>
 
-          <View className="flex-row gap-3 pt-2">
-            <Button title="Reset" variant="outline" onPress={handleReset} className="flex-1" />
+          <View style={{ flexDirection: "row", gap: 12, paddingTop: 8 }}>
+            <Button title="Reset" variant="outline" onPress={handleReset} style={{ flex: 1 }} />
             <Button
               title="Apply Filters"
               onPress={() => {
@@ -165,7 +222,7 @@ export function FilterSheet({ visible, initialFilters, onClose, onApply }: Filte
                 });
                 onClose();
               }}
-              className="flex-1"
+              style={{ flex: 1 }}
             />
           </View>
         </View>

@@ -1,16 +1,17 @@
 import React, { useState } from "react";
-import { Image, Pressable, ScrollView, Switch, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Image, ScrollView, Switch, Text, TouchableOpacity, View } from "react-native";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
 import { useRouter } from "expo-router";
 import { Controller, useForm } from "react-hook-form";
-import { ArrowLeft, Camera, MapPin } from "lucide-react-native";
+import { ArrowLeft, Camera } from "lucide-react-native";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { LordiconIcon } from "@/components/ui/LordiconIcon";
+import { SafeScreen, useAppTheme } from "@/components/ui/SafeScreen";
 import { getApiErrorMessage } from "@/services/api";
 import { authService } from "@/services/auth";
 import { ownerService } from "@/services/owner";
@@ -21,6 +22,7 @@ type OwnerRegisterForm = z.infer<typeof ownerRegisterSchema>;
 
 export default function RegisterOwnerScreen() {
   const router = useRouter();
+  const theme = useAppTheme();
   const setSession = useAuthStore((s) => s.setSession);
   const [photos, setPhotos] = useState<string[]>([]);
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
@@ -73,20 +75,21 @@ export default function RegisterOwnerScreen() {
   };
 
   const detectLocation = async () => {
-    const { status } = await Location.requestForegroundPermissionsAsync();
-    if (status === "granted") {
-      const loc = await Location.getCurrentPositionAsync({});
-      setCoords({ lat: loc.coords.latitude, lng: loc.coords.longitude });
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status === "granted") {
+        const loc = await Location.getCurrentPositionAsync({});
+        setCoords({ lat: loc.coords.latitude, lng: loc.coords.longitude });
+      }
+    } catch {
+      // Fallback coordinates will be used
     }
   };
 
   const toggleSharing = (num: number) => {
     if (sharingOpts.includes(num)) {
       if (sharingOpts.length > 1) {
-        setValue(
-          "sharing_options",
-          sharingOpts.filter((x) => x !== num)
-        );
+        setValue("sharing_options", sharingOpts.filter((x) => x !== num));
       }
     } else {
       setValue("sharing_options", [...sharingOpts, num].sort());
@@ -126,170 +129,180 @@ export default function RegisterOwnerScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white dark:bg-slate-950">
-      <ScrollView contentContainerClassName="p-6">
-        <Pressable
+    <SafeScreen>
+      <ScrollView contentContainerStyle={{ padding: 24 }}>
+        <TouchableOpacity
           onPress={() => router.back()}
-          className="mb-5 w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-900 items-center justify-center"
+          style={{
+            marginBottom: 18,
+            width: 42,
+            height: 42,
+            borderRadius: 21,
+            backgroundColor: theme.surface,
+            alignItems: "center",
+            justifyContent: "center",
+            borderWidth: 1,
+            borderColor: theme.borderSubtle,
+          }}
         >
-          <ArrowLeft size={20} color="#475569" />
-        </Pressable>
+          <ArrowLeft size={20} color={theme.primary} />
+        </TouchableOpacity>
 
-        <Text className="text-2xl font-extrabold text-slate-900 dark:text-white mb-1">
-          Register as PG Owner
-        </Text>
-        <Text className="text-sm text-slate-500 dark:text-slate-400 mb-6">
+        <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 4 }}>
+          <LordiconIcon name="building" size={32} color={theme.primary} />
+          <Text style={{ fontSize: 24, fontWeight: "900", color: theme.text, marginLeft: 8 }}>
+            Register as PG Owner
+          </Text>
+        </View>
+        <Text style={{ fontSize: 14, color: theme.textSecondary, marginBottom: 22 }}>
           Create your owner account and publish your PG hostel listing.
         </Text>
 
         {serverError ? (
-          <View className="bg-rose-50 dark:bg-rose-950 border border-rose-200 dark:border-rose-800 p-3 rounded-xl mb-4">
-            <Text className="text-rose-600 dark:text-rose-300 text-sm">{serverError}</Text>
+          <View style={{ backgroundColor: theme.dangerSoft, borderWidth: 1, borderColor: theme.danger, padding: 12, borderRadius: 14, marginBottom: 16 }}>
+            <Text style={{ color: theme.danger, fontSize: 13 }}>{serverError}</Text>
           </View>
         ) : null}
 
-        <Controller
-          control={control}
-          name="full_name"
-          render={({ field: { onChange, value } }) => (
-            <Input label="Owner Full Name" placeholder="Karthik Sundaram" value={value} onChangeText={onChange} error={errors.full_name?.message} />
-          )}
-        />
-        <Controller
-          control={control}
-          name="pg_name"
-          render={({ field: { onChange, value } }) => (
-            <Input label="PG Hostel Name" placeholder="Sri Sai Residency PG" value={value} onChangeText={onChange} error={errors.pg_name?.message} />
-          )}
-        />
-        <Controller
-          control={control}
-          name="pg_contact"
-          render={({ field: { onChange, value } }) => (
-            <Input label="PG Contact Number" placeholder="9840123456" keyboardType="phone-pad" maxLength={10} value={value} onChangeText={onChange} error={errors.pg_contact?.message} />
-          )}
-        />
-        <Controller
-          control={control}
-          name="email"
-          render={({ field: { onChange, value } }) => (
-            <Input label="Owner Email" placeholder="owner@example.com" keyboardType="email-address" autoCapitalize="none" value={value} onChangeText={onChange} error={errors.email?.message} />
-          )}
-        />
-        <Controller
-          control={control}
-          name="city"
-          render={({ field: { onChange, value } }) => (
-            <Input label="City" placeholder="Chennai" value={value} onChangeText={onChange} error={errors.city?.message} />
-          )}
-        />
-        <Controller
-          control={control}
-          name="locality"
-          render={({ field: { onChange, value } }) => (
-            <Input label="Locality / Area" placeholder="Pallavaram" value={value} onChangeText={onChange} error={errors.locality?.message} />
-          )}
-        />
-        <Controller
-          control={control}
-          name="address"
-          render={({ field: { onChange, value } }) => (
-            <Input label="Full Street Address" placeholder="24 GST Road, Near Bus Stand" multiline value={value} onChangeText={onChange} error={errors.address?.message} />
-          )}
-        />
+        <Controller control={control} name="full_name" render={({ field: { onChange, value } }) => (
+          <Input label="Owner Full Name" placeholder="Karthik Sundaram" value={value} onChangeText={onChange} error={errors.full_name?.message} />
+        )} />
+        <Controller control={control} name="pg_name" render={({ field: { onChange, value } }) => (
+          <Input label="PG Hostel Name" placeholder="Sri Sai Residency PG" value={value} onChangeText={onChange} error={errors.pg_name?.message} />
+        )} />
+        <Controller control={control} name="pg_contact" render={({ field: { onChange, value } }) => (
+          <Input label="PG Contact Number" placeholder="9840123456" keyboardType="phone-pad" maxLength={10} value={value} onChangeText={onChange} error={errors.pg_contact?.message} />
+        )} />
+        <Controller control={control} name="email" render={({ field: { onChange, value } }) => (
+          <Input label="Owner Email" placeholder="owner@example.com" keyboardType="email-address" autoCapitalize="none" value={value} onChangeText={onChange} error={errors.email?.message} />
+        )} />
+        <Controller control={control} name="city" render={({ field: { onChange, value } }) => (
+          <Input label="City" placeholder="Chennai" value={value} onChangeText={onChange} error={errors.city?.message} />
+        )} />
+        <Controller control={control} name="locality" render={({ field: { onChange, value } }) => (
+          <Input label="Locality / Area" placeholder="Pallavaram" value={value} onChangeText={onChange} error={errors.locality?.message} />
+        )} />
+        <Controller control={control} name="address" render={({ field: { onChange, value } }) => (
+          <Input label="Full Street Address" placeholder="24 GST Road, Near Bus Stand" multiline value={value} onChangeText={onChange} error={errors.address?.message} />
+        )} />
 
-        <Pressable
+        <TouchableOpacity
           onPress={detectLocation}
-          className="flex-row items-center justify-center py-3 rounded-xl bg-indigo-50 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-800 mb-4"
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "center",
+            paddingVertical: 12,
+            borderRadius: 14,
+            backgroundColor: theme.primarySoft,
+            borderWidth: 1,
+            borderColor: theme.border,
+            marginBottom: 14,
+          }}
         >
-          <MapPin size={18} color="#4F46E5" />
-          <Text className="text-indigo-600 dark:text-indigo-300 font-semibold ml-2 text-sm">
+          <LordiconIcon name="location" size={20} color={theme.primary} />
+          <Text style={{ color: theme.primary, fontWeight: "700", marginLeft: 8, fontSize: 13 }}>
             {coords ? `Pinned (${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)})` : "Pin Current GPS Location"}
           </Text>
-        </Pressable>
+        </TouchableOpacity>
 
-        <View className="flex-row gap-3">
-          <View className="flex-1">
-            <Controller
-              control={control}
-              name="rent_min"
-              render={({ field: { onChange, value } }) => (
-                <Input label="Min Rent (INR)" keyboardType="numeric" value={String(value)} onChangeText={onChange} error={errors.rent_min?.message} />
-              )}
-            />
+        <View style={{ flexDirection: "row", gap: 10 }}>
+          <View style={{ flex: 1 }}>
+            <Controller control={control} name="rent_min" render={({ field: { onChange, value } }) => (
+              <Input label="Min Rent (INR)" keyboardType="numeric" value={String(value)} onChangeText={onChange} error={errors.rent_min?.message} />
+            )} />
           </View>
-          <View className="flex-1">
-            <Controller
-              control={control}
-              name="rent_max"
-              render={({ field: { onChange, value } }) => (
-                <Input label="Max Rent (INR)" keyboardType="numeric" value={String(value)} onChangeText={onChange} error={errors.rent_max?.message} />
-              )}
-            />
+          <View style={{ flex: 1 }}>
+            <Controller control={control} name="rent_max" render={({ field: { onChange, value } }) => (
+              <Input label="Max Rent (INR)" keyboardType="numeric" value={String(value)} onChangeText={onChange} error={errors.rent_max?.message} />
+            )} />
           </View>
         </View>
 
-        <Text className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Gender Category</Text>
-        <View className="flex-row gap-2 mb-4">
-          {(["boys", "girls", "unisex"] as const).map((g) => (
-            <Pressable
-              key={g}
-              onPress={() => setValue("gender_category", g)}
-              className={`flex-1 py-2.5 rounded-xl border items-center ${
-                genderCat === g ? "bg-emerald-600 border-emerald-600" : "bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700"
-              }`}
-            >
-              <Text className={`text-sm font-semibold capitalize ${genderCat === g ? "text-white" : "text-slate-700 dark:text-slate-300"}`}>
-                {g}
-              </Text>
-            </Pressable>
-          ))}
+        <Text style={{ fontSize: 13, fontWeight: "600", color: theme.text, marginBottom: 6 }}>Gender Category</Text>
+        <View style={{ flexDirection: "row", gap: 8, marginBottom: 14 }}>
+          {(["boys", "girls", "unisex"] as const).map((g) => {
+            const active = genderCat === g;
+            return (
+              <TouchableOpacity
+                key={g}
+                onPress={() => setValue("gender_category", g)}
+                style={{
+                  flex: 1,
+                  paddingVertical: 10,
+                  borderRadius: 12,
+                  borderWidth: 1.5,
+                  alignItems: "center",
+                  backgroundColor: active ? theme.primary : theme.surface,
+                  borderColor: active ? theme.primary : theme.borderSubtle,
+                }}
+              >
+                <Text style={{ fontSize: 13, fontWeight: "700", textTransform: "capitalize", color: active ? "#FFFFFF" : theme.text }}>
+                  {g}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
         </View>
 
-        <Text className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Room Type</Text>
-        <View className="flex-row gap-2 mb-4">
+        <Text style={{ fontSize: 13, fontWeight: "600", color: theme.text, marginBottom: 6 }}>Room Type</Text>
+        <View style={{ flexDirection: "row", gap: 8, marginBottom: 14 }}>
           {(
             [
               { label: "AC", val: "ac" },
               { label: "Non-AC", val: "non_ac" },
               { label: "Both", val: "both" },
             ] as const
-          ).map((r) => (
-            <Pressable
-              key={r.val}
-              onPress={() => setValue("room_type", r.val)}
-              className={`flex-1 py-2.5 rounded-xl border items-center ${
-                roomType === r.val ? "bg-indigo-600 border-indigo-600" : "bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700"
-              }`}
-            >
-              <Text className={`text-sm font-semibold ${roomType === r.val ? "text-white" : "text-slate-700 dark:text-slate-300"}`}>
-                {r.label}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-
-        <Text className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Sharing Options</Text>
-        <View className="flex-row gap-2 mb-4">
-          {[1, 2, 3, 4].map((num) => {
-            const active = sharingOpts.includes(num);
+          ).map((r) => {
+            const active = roomType === r.val;
             return (
-              <Pressable
-                key={num}
-                onPress={() => toggleSharing(num)}
-                className={`flex-1 py-2.5 rounded-xl border items-center ${
-                  active ? "bg-indigo-600 border-indigo-600" : "bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700"
-                }`}
+              <TouchableOpacity
+                key={r.val}
+                onPress={() => setValue("room_type", r.val)}
+                style={{
+                  flex: 1,
+                  paddingVertical: 10,
+                  borderRadius: 12,
+                  borderWidth: 1.5,
+                  alignItems: "center",
+                  backgroundColor: active ? theme.primary : theme.surface,
+                  borderColor: active ? theme.primary : theme.borderSubtle,
+                }}
               >
-                <Text className={`text-sm font-semibold ${active ? "text-white" : "text-slate-700 dark:text-slate-300"}`}>
-                  {num} Share
+                <Text style={{ fontSize: 13, fontWeight: "700", color: active ? "#FFFFFF" : theme.text }}>
+                  {r.label}
                 </Text>
-              </Pressable>
+              </TouchableOpacity>
             );
           })}
         </View>
 
-        {/* Toggles */}
+        <Text style={{ fontSize: 13, fontWeight: "600", color: theme.text, marginBottom: 6 }}>Sharing Options</Text>
+        <View style={{ flexDirection: "row", gap: 8, marginBottom: 14 }}>
+          {[1, 2, 3, 4].map((num) => {
+            const active = sharingOpts.includes(num);
+            return (
+              <TouchableOpacity
+                key={num}
+                onPress={() => toggleSharing(num)}
+                style={{
+                  flex: 1,
+                  paddingVertical: 10,
+                  borderRadius: 12,
+                  borderWidth: 1.5,
+                  alignItems: "center",
+                  backgroundColor: active ? theme.primary : theme.surface,
+                  borderColor: active ? theme.primary : theme.borderSubtle,
+                }}
+              >
+                <Text style={{ fontSize: 12, fontWeight: "700", color: active ? "#FFFFFF" : theme.text }}>
+                  {num} Share
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
         {(
           [
             { name: "food_available", label: "Food Available" },
@@ -303,30 +316,41 @@ export default function RegisterOwnerScreen() {
             control={control}
             name={item.name}
             render={({ field: { onChange, value } }) => (
-              <View className="flex-row items-center justify-between py-2.5 border-b border-slate-100 dark:border-slate-800">
-                <Text className="text-sm font-medium text-slate-700 dark:text-slate-300">{item.label}</Text>
-                <Switch value={value} onValueChange={onChange} />
+              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: theme.borderSubtle }}>
+                <Text style={{ fontSize: 14, fontWeight: "600", color: theme.text }}>{item.label}</Text>
+                <Switch value={value} onValueChange={onChange} trackColor={{ true: theme.primary }} />
               </View>
             )}
           />
         ))}
 
-        {/* Photos */}
-        <View className="my-4">
-          <Text className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+        <View style={{ marginVertical: 16 }}>
+          <Text style={{ fontSize: 13, fontWeight: "600", color: theme.text, marginBottom: 8 }}>
             PG Photographs ({photos.length}/6)
           </Text>
-          <Pressable
+          <TouchableOpacity
             onPress={pickPhotos}
-            className="h-14 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 flex-row items-center justify-center"
+            style={{
+              height: 54,
+              borderRadius: 14,
+              borderWidth: 1.5,
+              borderStyle: "dashed",
+              borderColor: theme.primary,
+              backgroundColor: theme.primarySoft,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
           >
-            <Camera size={18} color="#4F46E5" />
-            <Text className="text-indigo-600 font-semibold ml-2">Select Multiple Photos</Text>
-          </Pressable>
+            <Camera size={18} color={theme.primary} />
+            <Text style={{ color: theme.primary, fontWeight: "700", marginLeft: 8 }}>
+              Select Multiple Photos
+            </Text>
+          </TouchableOpacity>
           {photos.length > 0 ? (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mt-3">
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 12 }}>
               {photos.map((uri, i) => (
-                <Image key={i} source={{ uri }} className="w-20 h-20 rounded-xl mr-2" />
+                <Image key={i} source={{ uri }} style={{ width: 80, height: 80, borderRadius: 12, marginRight: 8 }} />
               ))}
             </ScrollView>
           ) : null}
@@ -336,25 +360,17 @@ export default function RegisterOwnerScreen() {
           control={control}
           name="password"
           render={({ field: { onChange, value } }) => (
-            <Input
-              label="Password"
-              placeholder="Min 8 chars, 1 letter & 1 number"
-              secureTextEntry
-              value={value}
-              onChangeText={onChange}
-              error={errors.password?.message}
-            />
+            <Input label="Password" placeholder="Min 8 chars, 1 letter & 1 number" secureTextEntry value={value} onChangeText={onChange} error={errors.password?.message} />
           )}
         />
 
         <Button
           title="Register & Publish PG"
-          variant="secondary"
           onPress={handleSubmit(onSubmit)}
           loading={loading}
-          className="mt-2 mb-8"
+          style={{ marginTop: 8, marginBottom: 32 }}
         />
       </ScrollView>
-    </SafeAreaView>
+    </SafeScreen>
   );
 }

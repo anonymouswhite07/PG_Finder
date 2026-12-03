@@ -1,28 +1,28 @@
 import React from "react";
 import { Tabs } from "expo-router";
-import { Heart, Home, User } from "lucide-react-native";
 
-import { useThemeStore } from "@/store/themeStore";
+import { LordiconIcon } from "@/components/ui/LordiconIcon";
+import { useAppTheme } from "@/components/ui/SafeScreen";
 
 export default function OwnerTabsLayout() {
-  const isDark = useThemeStore((s) => s.isDark);
+  const theme = useAppTheme();
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: "#10B981",
-        tabBarInactiveTintColor: isDark ? "#94A3B8" : "#64748B",
+        tabBarActiveTintColor: theme.primary,
+        tabBarInactiveTintColor: theme.textMuted,
         tabBarStyle: {
-          backgroundColor: isDark ? "#0F172A" : "#FFFFFF",
-          borderTopColor: isDark ? "#1E293B" : "#E2E8F0",
-          height: 62,
+          backgroundColor: theme.surface,
+          borderTopColor: theme.borderSubtle,
+          height: 66,
           paddingBottom: 8,
           paddingTop: 6,
         },
         tabBarLabelStyle: {
           fontSize: 11,
-          fontWeight: "600",
+          fontWeight: "700",
         },
       }}
     >
@@ -30,21 +30,27 @@ export default function OwnerTabsLayout() {
         name="dashboard"
         options={{
           title: "Home",
-          tabBarIcon: ({ color, size }) => <Home size={size} color={color} />,
+          tabBarIcon: ({ color, focused }) => (
+            <LordiconIcon name="home" size={24} color={color} loop={focused} autoPlay={focused} />
+          ),
         }}
       />
       <Tabs.Screen
         name="favourites"
         options={{
           title: "Favourites",
-          tabBarIcon: ({ color, size }) => <Heart size={size} color={color} />,
+          tabBarIcon: ({ color, focused }) => (
+            <LordiconIcon name="heart" size={24} color={color} loop={focused} autoPlay={focused} />
+          ),
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
           title: "Profile",
-          tabBarIcon: ({ color, size }) => <User size={size} color={color} />,
+          tabBarIcon: ({ color, focused }) => (
+            <LordiconIcon name="user" size={24} color={color} loop={focused} autoPlay={focused} />
+          ),
         }}
       />
       <Tabs.Screen

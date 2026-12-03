@@ -1,15 +1,17 @@
 import React from "react";
 import { RefreshControl, ScrollView, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
-import { Heart, Lock } from "lucide-react-native";
+import { Lock } from "lucide-react-native";
 
 import { Card } from "@/components/ui/Card";
+import { LordiconIcon } from "@/components/ui/LordiconIcon";
+import { SafeScreen, useAppTheme } from "@/components/ui/SafeScreen";
 import { ErrorState, PGCardSkeleton } from "@/components/ui/StateViews";
 import { getApiErrorMessage } from "@/services/api";
 import { ownerService } from "@/services/owner";
 
 export default function OwnerFavouritesScreen() {
+  const theme = useAppTheme();
   const favCountQuery = useQuery({
     queryKey: ["owner-favourites-count"],
     queryFn: ownerService.getFavouritesCount,
@@ -17,75 +19,98 @@ export default function OwnerFavouritesScreen() {
 
   if (favCountQuery.isLoading) {
     return (
-      <SafeAreaView className="flex-1 bg-slate-50 dark:bg-slate-950 p-5">
+      <SafeScreen style={{ padding: 20 }}>
         <PGCardSkeleton />
-      </SafeAreaView>
+      </SafeScreen>
     );
   }
 
   if (favCountQuery.isError || !favCountQuery.data) {
     return (
-      <SafeAreaView className="flex-1 bg-slate-50 dark:bg-slate-950 justify-center">
+      <SafeScreen style={{ justifyContent: "center" }}>
         <ErrorState
           message={getApiErrorMessage(favCountQuery.error)}
           onRetry={() => favCountQuery.refetch()}
         />
-      </SafeAreaView>
+      </SafeScreen>
     );
   }
 
-  const { total_favourites, listings } = favCountQuery.data;
+  const { total_favourites, listings = [] } = favCountQuery.data;
 
   return (
-    <SafeAreaView className="flex-1 bg-slate-50 dark:bg-slate-950">
+    <SafeScreen>
       <ScrollView
-        contentContainerClassName="p-5"
+        contentContainerStyle={{ padding: 20 }}
         refreshControl={
           <RefreshControl
+            tintColor={theme.primary}
+            colors={[theme.primary]}
             refreshing={favCountQuery.isRefetching}
             onRefresh={() => favCountQuery.refetch()}
           />
         }
       >
-        <Text className="text-2xl font-extrabold text-slate-900 dark:text-white mb-1">
+        <Text style={{ fontSize: 24, fontWeight: "900", color: theme.text, marginBottom: 4 }}>
           Favourites Count
         </Text>
-        <Text className="text-sm text-slate-500 dark:text-slate-400 mb-6">
+        <Text style={{ fontSize: 14, color: theme.textSecondary, marginBottom: 22 }}>
           See how many users have saved your PG hostels.
         </Text>
 
-        <Card className="items-center py-8 mb-5">
-          <View className="w-16 h-16 rounded-full bg-rose-50 dark:bg-rose-950 items-center justify-center mb-3">
-            <Heart size={30} color="#E11D48" fill="#E11D48" />
+        <Card style={{ alignItems: "center", paddingVertical: 32, marginBottom: 20 }}>
+          <View
+            style={{
+              width: 72,
+              height: 72,
+              borderRadius: 36,
+              backgroundColor: theme.primarySoft,
+              alignItems: "center",
+              justifyContent: "center",
+              marginBottom: 12,
+            }}
+          >
+            <LordiconIcon name="heart" size={42} color={theme.primary} />
           </View>
-          <Text className="text-5xl font-extrabold text-slate-900 dark:text-white">
+          <Text style={{ fontSize: 48, fontWeight: "900", color: theme.primary }}>
             {total_favourites}
           </Text>
-          <Text className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-1">
+          <Text style={{ fontSize: 14, fontWeight: "600", color: theme.textSecondary, marginTop: 4 }}>
             Total Users Favourited Your PG(s)
           </Text>
         </Card>
 
         {listings.map((item) => (
-          <Card key={item.pg_id} className="mb-3 flex-row items-center justify-between">
-            <Text className="text-base font-bold text-slate-900 dark:text-white flex-1 mr-3">
+          <Card key={item.pg_id} style={{ marginBottom: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+            <Text style={{ fontSize: 16, fontWeight: "700", color: theme.text, flex: 1, marginRight: 12 }}>
               {item.pg_name}
             </Text>
-            <View className="bg-emerald-50 dark:bg-emerald-950 px-3 py-1.5 rounded-full">
-              <Text className="text-sm font-extrabold text-emerald-700 dark:text-emerald-300">
+            <View style={{ backgroundColor: theme.primarySoft, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 999 }}>
+              <Text style={{ fontSize: 14, fontWeight: "800", color: theme.primary }}>
                 {item.favourite_count}
               </Text>
             </View>
           </Card>
         ))}
 
-        <View className="flex-row items-start bg-slate-100 dark:bg-slate-900 p-4 rounded-2xl mt-4">
-          <Lock size={16} color="#64748B" style={{ marginTop: 2 }} />
-          <Text className="text-xs text-slate-500 dark:text-slate-400 ml-2 flex-1 leading-5">
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "flex-start",
+            backgroundColor: theme.surfaceMuted,
+            padding: 16,
+            borderRadius: 16,
+            marginTop: 14,
+            borderWidth: 1,
+            borderColor: theme.borderSubtle,
+          }}
+        >
+          <Lock size={16} color={theme.primary} style={{ marginTop: 2 }} />
+          <Text style={{ fontSize: 12, color: theme.textSecondary, marginLeft: 10, flex: 1, lineHeight: 18 }}>
             Privacy Protection: To protect user privacy, PG Finder only displays the aggregate favourite count. Personal details of users are never shared.
           </Text>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </SafeScreen>
   );
 }

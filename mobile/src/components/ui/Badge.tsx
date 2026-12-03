@@ -1,25 +1,36 @@
 import React from "react";
 import { Text, View } from "react-native";
 
+import { useAppTheme } from "@/components/ui/SafeScreen";
+
 interface BadgeProps {
   label: string;
-  tone?: "indigo" | "emerald" | "amber" | "slate" | "rose";
+  tone?: "orange" | "indigo" | "emerald" | "amber" | "slate" | "rose";
 }
 
-export function Badge({ label, tone = "slate" }: BadgeProps) {
-  const styles = {
-    indigo: "bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300",
-    emerald: "bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300",
-    amber: "bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-300",
-    slate: "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300",
-    rose: "bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-300",
+export function Badge({ label, tone = "orange" }: BadgeProps) {
+  const theme = useAppTheme();
+
+  const palette = {
+    orange: { bg: theme.primarySoft, text: theme.primary },
+    indigo: { bg: theme.primarySoft, text: theme.primary },
+    emerald: { bg: theme.successSoft, text: theme.success },
+    amber: { bg: theme.amberSoft, text: theme.amber },
+    slate: { bg: theme.surfaceMuted, text: theme.textSecondary },
+    rose: { bg: theme.dangerSoft, text: theme.danger },
   }[tone];
 
-  const [bg, darkBg, text, darkText] = styles.split(" ");
-
   return (
-    <View className={`px-2.5 py-1 rounded-full self-start ${bg} ${darkBg}`}>
-      <Text className={`text-xs font-semibold ${text} ${darkText}`}>{label}</Text>
+    <View
+      style={{
+        paddingHorizontal: 10,
+        paddingVertical: 5,
+        borderRadius: 999,
+        backgroundColor: palette.bg,
+        alignSelf: "flex-start",
+      }}
+    >
+      <Text style={{ fontSize: 11, fontWeight: "700", color: palette.text }}>{label}</Text>
     </View>
   );
 }

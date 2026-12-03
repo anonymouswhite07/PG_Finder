@@ -1,15 +1,16 @@
 import React, { useEffect, useState } from "react";
-import { Pressable, RefreshControl, ScrollView, Text, TextInput, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { RefreshControl, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Location from "expo-location";
 import { useRouter } from "expo-router";
-import { Calculator, ChevronDown, MapPin, Search } from "lucide-react-native";
+import { Calculator, ChevronDown } from "lucide-react-native";
 
 import { DailyQuoteCard } from "@/components/pg/DailyQuoteCard";
 import { LocationPickerModal } from "@/components/pg/LocationPickerModal";
 import { PGCard } from "@/components/pg/PGCard";
 import { RentBudgetCalculatorModal } from "@/components/pg/RentBudgetCalculatorModal";
+import { LordiconIcon } from "@/components/ui/LordiconIcon";
+import { SafeScreen, useAppTheme } from "@/components/ui/SafeScreen";
 import { EmptyState, ErrorState, PGCardSkeleton } from "@/components/ui/StateViews";
 import { getApiErrorMessage } from "@/services/api";
 import { authService } from "@/services/auth";
@@ -19,6 +20,7 @@ import { useLocationStore } from "@/store/locationStore";
 
 export default function UserHomeScreen() {
   const router = useRouter();
+  const theme = useAppTheme();
   const queryClient = useQueryClient();
   const { city, locality, latitude, longitude, setLocation, setPermissionStatus } =
     useLocationStore();
@@ -95,15 +97,17 @@ export default function UserHomeScreen() {
     },
   });
 
-  const firstName = profileQuery.data?.full_name?.split(" ")[0] || "Explorer";
+  const firstName = profileQuery.data?.full_name?.split(" ")?.[0] || "Explorer";
   const items = nearbyQuery.data?.items ?? [];
 
   return (
-    <SafeAreaView className="flex-1 bg-slate-50 dark:bg-slate-950">
+    <SafeScreen>
       <ScrollView
-        contentContainerClassName="p-5 pb-10"
+        contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
         refreshControl={
           <RefreshControl
+            tintColor={theme.primary}
+            colors={[theme.primary]}
             refreshing={nearbyQuery.isRefetching}
             onRefresh={() => {
               nearbyQuery.refetch();
@@ -113,61 +117,77 @@ export default function UserHomeScreen() {
           />
         }
       >
-        {/* Header Greeting & Location Selector */}
-        <View className="flex-row items-center justify-between mb-4">
-          <View className="flex-1 mr-3">
-            <Text className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
+          <View style={{ flex: 1, marginRight: 12 }}>
+            <Text style={{ fontSize: 12, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.8, color: theme.primary }}>
               Welcome back, {firstName}
             </Text>
-            <Pressable
+            <TouchableOpacity
               onPress={() => setShowLocModal(true)}
-              className="flex-row items-center mt-1"
+              style={{ flexDirection: "row", alignItems: "center", marginTop: 4 }}
             >
-              <MapPin size={18} color="#4F46E5" />
-              <Text className="text-lg font-extrabold text-slate-900 dark:text-white ml-1.5" numberOfLines={1}>
+              <LordiconIcon name="location" size={22} color={theme.primary} />
+              <Text style={{ fontSize: 18, fontWeight: "800", color: theme.text, marginLeft: 6 }} numberOfLines={1}>
                 {locality ? `${locality}, ${city}` : city}
               </Text>
-              <ChevronDown size={18} color="#64748B" style={{ marginLeft: 4 }} />
-            </Pressable>
+              <ChevronDown size={18} color={theme.textSecondary} style={{ marginLeft: 4 }} />
+            </TouchableOpacity>
           </View>
 
-          <Pressable
+          <TouchableOpacity
             onPress={() => setShowCalcModal(true)}
-            className="w-10 h-10 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 items-center justify-center"
+            style={{
+              width: 44,
+              height: 44,
+              borderRadius: 14,
+              backgroundColor: theme.surface,
+              borderWidth: 1,
+              borderColor: theme.borderSubtle,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
           >
-            <Calculator size={19} color="#4F46E5" />
-          </Pressable>
+            <Calculator size={20} color={theme.primary} />
+          </TouchableOpacity>
         </View>
 
         {/* Search Bar */}
-        <View className="flex-row items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-3.5 h-12 mb-5">
-          <Search size={18} color="#94A3B8" />
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            backgroundColor: theme.surface,
+            borderWidth: 1.5,
+            borderColor: theme.borderSubtle,
+            borderRadius: 16,
+            paddingHorizontal: 14,
+            height: 50,
+            marginBottom: 18,
+          }}
+        >
+          <LordiconIcon name="search" size={22} color={theme.primary} />
           <TextInput
             placeholder="Search PG name, area, or city..."
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={theme.textMuted}
             value={searchQuery}
             onChangeText={setSearchQuery}
             onSubmitEditing={() =>
               router.push({ pathname: "/(user)/explore", params: { q: searchQuery } })
             }
             returnKeyType="search"
-            className="flex-1 ml-2.5 text-slate-900 dark:text-white text-sm"
+            style={{ flex: 1, marginLeft: 10, color: theme.text, fontSize: 14 }}
           />
         </View>
 
-        {/* Daily Motivational Quote */}
         <DailyQuoteCard quote={quoteQuery.data} />
 
-        {/* Nearby & Featured PGs */}
-        <View className="flex-row items-center justify-between mb-3">
-          <Text className="text-lg font-bold text-slate-900 dark:text-white">
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+          <Text style={{ fontSize: 18, fontWeight: "800", color: theme.text }}>
             Nearby PG Hostels
           </Text>
-          <Pressable onPress={() => router.push("/(user)/explore")}>
-            <Text className="text-sm font-semibold text-indigo-600 dark:text-indigo-400">
-              See All
-            </Text>
-          </Pressable>
+          <TouchableOpacity onPress={() => router.push("/(user)/explore")}>
+            <Text style={{ fontSize: 14, fontWeight: "700", color: theme.primary }}>See All</Text>
+          </TouchableOpacity>
         </View>
 
         {nearbyQuery.isLoading ? (
@@ -200,10 +220,9 @@ export default function UserHomeScreen() {
           ))
         )}
 
-        {/* Recently Viewed */}
         {recentViewedQuery.data && recentViewedQuery.data.length > 0 ? (
-          <View className="mt-4">
-            <Text className="text-lg font-bold text-slate-900 dark:text-white mb-3">
+          <View style={{ marginTop: 12 }}>
+            <Text style={{ fontSize: 18, fontWeight: "800", color: theme.text, marginBottom: 12 }}>
               Recently Viewed
             </Text>
             {recentViewedQuery.data.slice(0, 3).map((pg) => (
@@ -232,6 +251,6 @@ export default function UserHomeScreen() {
           router.push({ pathname: "/(user)/explore", params: { maxRent: String(maxRent) } })
         }
       />
-    </SafeAreaView>
+    </SafeScreen>
   );
 }

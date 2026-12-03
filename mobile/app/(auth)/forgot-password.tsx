@@ -1,16 +1,17 @@
 import React, { useState } from "react";
-import { Pressable, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Text, TouchableOpacity, View } from "react-native";
 import { useRouter } from "expo-router";
 import { ArrowLeft } from "lucide-react-native";
 
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { SafeScreen, useAppTheme } from "@/components/ui/SafeScreen";
 import { getApiErrorMessage } from "@/services/api";
 import { authService } from "@/services/auth";
 
 export default function ForgotPasswordScreen() {
   const router = useRouter();
+  const theme = useAppTheme();
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -31,18 +32,28 @@ export default function ForgotPasswordScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white dark:bg-slate-950 p-6">
-      <Pressable
+    <SafeScreen style={{ padding: 24 }}>
+      <TouchableOpacity
         onPress={() => router.back()}
-        className="mb-6 w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-900 items-center justify-center"
+        style={{
+          marginBottom: 24,
+          width: 42,
+          height: 42,
+          borderRadius: 21,
+          backgroundColor: theme.surface,
+          alignItems: "center",
+          justifyContent: "center",
+          borderWidth: 1,
+          borderColor: theme.borderSubtle,
+        }}
       >
-        <ArrowLeft size={20} color="#475569" />
-      </Pressable>
+        <ArrowLeft size={20} color={theme.primary} />
+      </TouchableOpacity>
 
-      <Text className="text-2xl font-extrabold text-slate-900 dark:text-white mb-2">
+      <Text style={{ fontSize: 26, fontWeight: "900", color: theme.text, marginBottom: 6 }}>
         Forgot Password
       </Text>
-      <Text className="text-sm text-slate-500 dark:text-slate-400 mb-6">
+      <Text style={{ fontSize: 14, color: theme.textSecondary, marginBottom: 24 }}>
         Enter your registered email to receive a password reset token.
       </Text>
 
@@ -55,23 +66,23 @@ export default function ForgotPasswordScreen() {
         onChangeText={setEmail}
       />
 
-      {error ? <Text className="text-rose-500 text-sm mb-3">{error}</Text> : null}
+      {error ? <Text style={{ color: theme.danger, fontSize: 13, marginBottom: 12 }}>{error}</Text> : null}
       {message ? (
-        <View className="bg-emerald-50 dark:bg-emerald-950 p-3 rounded-xl mb-4">
-          <Text className="text-emerald-700 dark:text-emerald-300 text-sm">{message}</Text>
+        <View style={{ backgroundColor: theme.successSoft, padding: 12, borderRadius: 12, marginBottom: 16 }}>
+          <Text style={{ color: theme.success, fontSize: 13, fontWeight: "600" }}>{message}</Text>
         </View>
       ) : null}
 
       <Button title="Send Reset Instructions" onPress={handleRequest} loading={loading} />
 
-      <Pressable
+      <TouchableOpacity
         onPress={() => router.push("/(auth)/reset-password")}
-        className="mt-5 items-center"
+        style={{ marginTop: 20, alignItems: "center" }}
       >
-        <Text className="text-sm font-semibold text-indigo-600">
+        <Text style={{ fontSize: 14, fontWeight: "700", color: theme.primary }}>
           Already have a reset token? Reset Password
         </Text>
-      </Pressable>
-    </SafeAreaView>
+      </TouchableOpacity>
+    </SafeScreen>
   );
 }

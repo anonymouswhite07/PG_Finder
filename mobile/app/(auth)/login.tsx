@@ -1,6 +1,5 @@
 import React, { useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "expo-router";
 import { Controller, useForm } from "react-hook-form";
@@ -8,6 +7,8 @@ import { ArrowLeft } from "lucide-react-native";
 
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { LordiconIcon } from "@/components/ui/LordiconIcon";
+import { SafeScreen, useAppTheme } from "@/components/ui/SafeScreen";
 import { getApiErrorMessage } from "@/services/api";
 import { authService } from "@/services/auth";
 import { useAuthStore } from "@/store/authStore";
@@ -22,6 +23,7 @@ type LoginForm = {
 
 export default function LoginScreen() {
   const router = useRouter();
+  const theme = useAppTheme();
   const setSession = useAuthStore((s) => s.setSession);
   const [serverError, setServerError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -64,48 +66,86 @@ export default function LoginScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white dark:bg-slate-950">
-      <ScrollView contentContainerClassName="p-6 flex-grow">
-        <Pressable
+    <SafeScreen>
+      <ScrollView contentContainerStyle={{ padding: 24, flexGrow: 1 }}>
+        <TouchableOpacity
           onPress={() => router.back()}
-          className="mb-6 w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-900 items-center justify-center"
+          style={{
+            marginBottom: 20,
+            width: 42,
+            height: 42,
+            borderRadius: 21,
+            backgroundColor: theme.surface,
+            alignItems: "center",
+            justifyContent: "center",
+            borderWidth: 1,
+            borderColor: theme.borderSubtle,
+          }}
         >
-          <ArrowLeft size={20} color="#475569" />
-        </Pressable>
+          <ArrowLeft size={20} color={theme.primary} />
+        </TouchableOpacity>
 
-        <Text className="text-2xl font-extrabold text-slate-900 dark:text-white mb-1">
-          Welcome Back
-        </Text>
-        <Text className="text-sm text-slate-500 dark:text-slate-400 mb-6">
+        <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 6 }}>
+          <LordiconIcon name="user" size={34} color={theme.primary} />
+          <Text style={{ fontSize: 26, fontWeight: "900", color: theme.text, marginLeft: 8 }}>
+            Welcome Back
+          </Text>
+        </View>
+        <Text style={{ fontSize: 14, color: theme.textSecondary, marginBottom: 22 }}>
           Choose your role and sign in to continue.
         </Text>
 
-        {/* Role Selector */}
-        <View className="flex-row bg-slate-100 dark:bg-slate-900 p-1 rounded-xl mb-6">
-          {(["user", "owner"] as UserRole[]).map((r) => (
-            <Pressable
-              key={r}
-              onPress={() => setValue("role", r)}
-              className={`flex-1 py-2.5 rounded-lg items-center ${
-                selectedRole === r ? "bg-white dark:bg-slate-800 shadow-sm" : ""
-              }`}
-            >
-              <Text
-                className={`text-sm font-bold ${
-                  selectedRole === r
-                    ? "text-indigo-600 dark:text-indigo-400"
-                    : "text-slate-500 dark:text-slate-400"
-                }`}
+        {/* Role Selector (TouchableOpacity + explicit style prevents CssInterop.Pressable navigation context crash) */}
+        <View
+          style={{
+            flexDirection: "row",
+            backgroundColor: theme.primarySoft,
+            padding: 5,
+            borderRadius: 16,
+            marginBottom: 22,
+          }}
+        >
+          {(["user", "owner"] as UserRole[]).map((r) => {
+            const active = selectedRole === r;
+            return (
+              <TouchableOpacity
+                key={r}
+                activeOpacity={0.85}
+                onPress={() => setValue("role", r)}
+                style={{
+                  flex: 1,
+                  paddingVertical: 11,
+                  borderRadius: 12,
+                  alignItems: "center",
+                  backgroundColor: active ? theme.primary : "transparent",
+                }}
               >
-                {r === "user" ? "User (Seeker)" : "PG Owner"}
-              </Text>
-            </Pressable>
-          ))}
+                <Text
+                  style={{
+                    fontSize: 14,
+                    fontWeight: "700",
+                    color: active ? "#FFFFFF" : theme.primary,
+                  }}
+                >
+                  {r === "user" ? "User (Seeker)" : "PG Owner"}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
         </View>
 
         {serverError ? (
-          <View className="bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 p-3 rounded-xl mb-4">
-            <Text className="text-rose-600 dark:text-rose-300 text-sm font-medium">
+          <View
+            style={{
+              backgroundColor: theme.dangerSoft,
+              borderWidth: 1,
+              borderColor: theme.danger,
+              padding: 12,
+              borderRadius: 14,
+              marginBottom: 16,
+            }}
+          >
+            <Text style={{ color: theme.danger, fontSize: 13, fontWeight: "600" }}>
               {serverError}
             </Text>
           </View>
@@ -142,26 +182,27 @@ export default function LoginScreen() {
           )}
         />
 
-        <Pressable
+        <TouchableOpacity
           onPress={() => router.push("/(auth)/forgot-password")}
-          className="self-end mb-6"
+          style={{ alignSelf: "flex-end", marginBottom: 22 }}
         >
-          <Text className="text-sm font-semibold text-indigo-600 dark:text-indigo-400">
+          <Text style={{ fontSize: 14, fontWeight: "700", color: theme.primary }}>
             Forgot Password?
           </Text>
-        </Pressable>
+        </TouchableOpacity>
 
         <Button title="Sign In" onPress={handleSubmit(onSubmit)} loading={loading} />
 
-        <Pressable
+        <TouchableOpacity
           onPress={() => router.push("/(auth)/role-select")}
-          className="mt-6 items-center"
+          style={{ marginTop: 24, alignItems: "center" }}
         >
-          <Text className="text-sm text-slate-600 dark:text-slate-400">
-            Don't have an account? <Text className="text-indigo-600 font-bold">Sign Up</Text>
+          <Text style={{ fontSize: 14, color: theme.textSecondary }}>
+            Don't have an account?{" "}
+            <Text style={{ color: theme.primary, fontWeight: "700" }}>Sign Up</Text>
           </Text>
-        </Pressable>
+        </TouchableOpacity>
       </ScrollView>
-    </SafeAreaView>
+    </SafeScreen>
   );
 }

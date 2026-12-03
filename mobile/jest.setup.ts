@@ -21,3 +21,9 @@ jest.mock("expo-notifications", () => ({
   SchedulableTriggerInputTypes: { DAILY: "daily" },
   AndroidImportance: { HIGH: 4 },
 }));
+
+jest.mock("lottie-react-native", () => {
+  const React = require("react");
+  const { View } = require("react-native");
+  return React.forwardRef((props: any, _ref: any) => React.createElement(View, props));
+});

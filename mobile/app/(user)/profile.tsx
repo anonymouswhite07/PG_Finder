@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { Alert, ScrollView, Switch, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Alert, ScrollView, Switch, Text, TouchableOpacity, View } from "react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { Moon, User as UserIcon } from "lucide-react-native";
+import { Moon } from "lucide-react-native";
 
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
+import { LordiconIcon } from "@/components/ui/LordiconIcon";
+import { SafeScreen, useAppTheme } from "@/components/ui/SafeScreen";
 import { ErrorState } from "@/components/ui/StateViews";
 import { getApiErrorMessage } from "@/services/api";
 import { authService } from "@/services/auth";
@@ -16,6 +17,7 @@ import { useThemeStore } from "@/store/themeStore";
 
 export default function UserProfileScreen() {
   const router = useRouter();
+  const theme = useAppTheme();
   const queryClient = useQueryClient();
   const { refreshToken, clearSession } = useAuthStore();
   const { isDark, toggleTheme } = useThemeStore();
@@ -45,7 +47,11 @@ export default function UserProfileScreen() {
     setCourseDegree(p.course_degree || "");
     setYearOfStudy(p.year_of_study || "");
     setCompanyName(p.company_name || "");
-    setYearsExp(p.years_of_experience !== null && p.years_of_experience !== undefined ? String(p.years_of_experience) : "");
+    setYearsExp(
+      p.years_of_experience !== null && p.years_of_experience !== undefined
+        ? String(p.years_of_experience)
+        : ""
+    );
   }, [profileQuery.data]);
 
   const updateMutation = useMutation({
@@ -79,43 +85,52 @@ export default function UserProfileScreen() {
 
   if (profileQuery.isError) {
     return (
-      <SafeAreaView className="flex-1 bg-slate-50 dark:bg-slate-950 justify-center">
+      <SafeScreen style={{ justifyContent: "center" }}>
         <ErrorState
           message={getApiErrorMessage(profileQuery.error)}
           onRetry={() => profileQuery.refetch()}
         />
-      </SafeAreaView>
+      </SafeScreen>
     );
   }
 
   const p = profileQuery.data;
 
   return (
-    <SafeAreaView className="flex-1 bg-slate-50 dark:bg-slate-950">
-      <ScrollView contentContainerClassName="p-5 pb-12">
-        <View className="flex-row items-center mb-6">
-          <View className="w-14 h-14 rounded-2xl bg-indigo-600 items-center justify-center mr-4">
-            <UserIcon size={28} color="#FFFFFF" />
+    <SafeScreen>
+      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 48 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 22 }}>
+          <View
+            style={{
+              width: 58,
+              height: 58,
+              borderRadius: 18,
+              backgroundColor: theme.primary,
+              alignItems: "center",
+              justifyContent: "center",
+              marginRight: 14,
+            }}
+          >
+            <LordiconIcon name="user" size={34} color="#FFFFFF" />
           </View>
-          <View className="flex-1">
-            <Text className="text-xl font-extrabold text-slate-900 dark:text-white">
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: 20, fontWeight: "900", color: theme.text }}>
               {p?.full_name || "Loading..."}
             </Text>
-            <Text className="text-sm text-slate-500 dark:text-slate-400">{p?.email}</Text>
+            <Text style={{ fontSize: 13, color: theme.textSecondary }}>{p?.email}</Text>
           </View>
         </View>
 
-        <Card className="mb-4">
-          <View className="flex-row items-center justify-between mb-3">
-            <Text className="text-base font-bold text-slate-900 dark:text-white">
+        <Card style={{ marginBottom: 16 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+            <Text style={{ fontSize: 16, fontWeight: "800", color: theme.text }}>
               Personal Details
             </Text>
-            <Text
-              onPress={() => setEditing((e) => !e)}
-              className="text-sm font-semibold text-indigo-600"
-            >
-              {editing ? "Cancel" : "Edit Profile"}
-            </Text>
+            <TouchableOpacity onPress={() => setEditing((e) => !e)}>
+              <Text style={{ fontSize: 13, fontWeight: "700", color: theme.primary }}>
+                {editing ? "Cancel" : "Edit Profile"}
+              </Text>
+            </TouchableOpacity>
           </View>
 
           {editing ? (
@@ -142,38 +157,38 @@ export default function UserProfileScreen() {
               />
             </>
           ) : (
-            <View className="gap-2">
-              <Text className="text-sm text-slate-600 dark:text-slate-300">
-                <Text className="font-semibold">DOB:</Text> {p?.dob}
+            <View style={{ gap: 8 }}>
+              <Text style={{ fontSize: 14, color: theme.textSecondary }}>
+                <Text style={{ fontWeight: "700", color: theme.text }}>DOB:</Text> {p?.dob}
               </Text>
-              <Text className="text-sm text-slate-600 dark:text-slate-300">
-                <Text className="font-semibold">Phone:</Text> {p?.phone}
+              <Text style={{ fontSize: 14, color: theme.textSecondary }}>
+                <Text style={{ fontWeight: "700", color: theme.text }}>Phone:</Text> {p?.phone}
               </Text>
-              <Text className="text-sm text-slate-600 dark:text-slate-300">
-                <Text className="font-semibold">Gender:</Text> {p?.gender}
+              <Text style={{ fontSize: 14, color: theme.textSecondary }}>
+                <Text style={{ fontWeight: "700", color: theme.text }}>Gender:</Text> {p?.gender}
               </Text>
-              <Text className="text-sm text-slate-600 dark:text-slate-300">
-                <Text className="font-semibold">Address:</Text> {p?.address}
+              <Text style={{ fontSize: 14, color: theme.textSecondary }}>
+                <Text style={{ fontWeight: "700", color: theme.text }}>Address:</Text> {p?.address}
               </Text>
-              <Text className="text-sm text-slate-600 dark:text-slate-300 capitalize">
-                <Text className="font-semibold">Occupation:</Text> {p?.occupation}
+              <Text style={{ fontSize: 14, color: theme.textSecondary, textTransform: "capitalize" }}>
+                <Text style={{ fontWeight: "700", color: theme.text }}>Occupation:</Text> {p?.occupation}
               </Text>
               {p?.occupation === "student" ? (
                 <>
-                  <Text className="text-sm text-slate-600 dark:text-slate-300">
-                    <Text className="font-semibold">College:</Text> {p?.college_name}
+                  <Text style={{ fontSize: 14, color: theme.textSecondary }}>
+                    <Text style={{ fontWeight: "700", color: theme.text }}>College:</Text> {p?.college_name}
                   </Text>
-                  <Text className="text-sm text-slate-600 dark:text-slate-300">
-                    <Text className="font-semibold">Course:</Text> {p?.course_degree} ({p?.year_of_study})
+                  <Text style={{ fontSize: 14, color: theme.textSecondary }}>
+                    <Text style={{ fontWeight: "700", color: theme.text }}>Course:</Text> {p?.course_degree} ({p?.year_of_study})
                   </Text>
                 </>
               ) : (
                 <>
-                  <Text className="text-sm text-slate-600 dark:text-slate-300">
-                    <Text className="font-semibold">Company:</Text> {p?.company_name}
+                  <Text style={{ fontSize: 14, color: theme.textSecondary }}>
+                    <Text style={{ fontWeight: "700", color: theme.text }}>Company:</Text> {p?.company_name}
                   </Text>
-                  <Text className="text-sm text-slate-600 dark:text-slate-300">
-                    <Text className="font-semibold">Experience:</Text> {p?.years_of_experience} years
+                  <Text style={{ fontSize: 14, color: theme.textSecondary }}>
+                    <Text style={{ fontWeight: "700", color: theme.text }}>Experience:</Text> {p?.years_of_experience} years
                   </Text>
                 </>
               )}
@@ -181,18 +196,18 @@ export default function UserProfileScreen() {
           )}
         </Card>
 
-        <Card className="mb-6 flex-row items-center justify-between">
-          <View className="flex-row items-center">
-            <Moon size={18} color="#4F46E5" />
-            <Text className="text-sm font-semibold text-slate-800 dark:text-slate-200 ml-2.5">
+        <Card style={{ marginBottom: 22, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <Moon size={18} color={theme.primary} />
+            <Text style={{ fontSize: 14, fontWeight: "700", color: theme.text, marginLeft: 10 }}>
               Dark Mode
             </Text>
           </View>
-          <Switch value={isDark} onValueChange={toggleTheme} />
+          <Switch value={isDark} onValueChange={toggleTheme} trackColor={{ true: theme.primary }} />
         </Card>
 
         <Button title="Logout" variant="danger" onPress={handleLogout} />
       </ScrollView>
-    </SafeAreaView>
+    </SafeScreen>
   );
 }

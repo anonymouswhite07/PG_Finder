@@ -1,11 +1,9 @@
-import "../global.css";
-
 import React, { useEffect } from "react";
-import { View } from "react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import * as Notifications from "expo-notifications";
 import { Stack, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { AppErrorBoundary } from "@/components/ui/StateViews";
 import { initializeNotifications } from "@/services/notifications";
@@ -49,10 +47,15 @@ export default function RootLayout() {
 
   return (
     <AppErrorBoundary>
-      <QueryClientProvider client={queryClient}>
-        <View className={`flex-1 ${isDark ? "dark bg-slate-950" : "bg-slate-50"}`}>
+      <SafeAreaProvider>
+        <QueryClientProvider client={queryClient}>
           <StatusBar style={isDark ? "light" : "dark"} />
-          <Stack screenOptions={{ headerShown: false }}>
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: isDark ? "#120D0A" : "#FFF9F5" },
+            }}
+          >
             <Stack.Screen name="index" />
             <Stack.Screen name="(auth)" />
             <Stack.Screen name="(user)" />
@@ -60,8 +63,8 @@ export default function RootLayout() {
             <Stack.Screen name="pg/[id]" />
             <Stack.Screen name="pg/compare" />
           </Stack>
-        </View>
-      </QueryClientProvider>
+        </QueryClientProvider>
+      </SafeAreaProvider>
     </AppErrorBoundary>
   );
 }

@@ -1,6 +1,5 @@
 import React, { useState } from "react";
-import { Platform, Pressable, ScrollView, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Platform, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "expo-router";
@@ -10,6 +9,8 @@ import { z } from "zod";
 
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { LordiconIcon } from "@/components/ui/LordiconIcon";
+import { SafeScreen, useAppTheme } from "@/components/ui/SafeScreen";
 import { getApiErrorMessage } from "@/services/api";
 import { authService } from "@/services/auth";
 import { useAuthStore } from "@/store/authStore";
@@ -19,6 +20,7 @@ type UserRegisterForm = z.infer<typeof userRegisterSchema>;
 
 export default function RegisterUserScreen() {
   const router = useRouter();
+  const theme = useAppTheme();
   const setSession = useAuthStore((s) => s.setSession);
   const [showDobPicker, setShowDobPicker] = useState(false);
   const [serverError, setServerError] = useState("");
@@ -79,25 +81,38 @@ export default function RegisterUserScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white dark:bg-slate-950">
-      <ScrollView contentContainerClassName="p-6">
-        <Pressable
+    <SafeScreen>
+      <ScrollView contentContainerStyle={{ padding: 24 }}>
+        <TouchableOpacity
           onPress={() => router.back()}
-          className="mb-5 w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-900 items-center justify-center"
+          style={{
+            marginBottom: 18,
+            width: 42,
+            height: 42,
+            borderRadius: 21,
+            backgroundColor: theme.surface,
+            alignItems: "center",
+            justifyContent: "center",
+            borderWidth: 1,
+            borderColor: theme.borderSubtle,
+          }}
         >
-          <ArrowLeft size={20} color="#475569" />
-        </Pressable>
+          <ArrowLeft size={20} color={theme.primary} />
+        </TouchableOpacity>
 
-        <Text className="text-2xl font-extrabold text-slate-900 dark:text-white mb-1">
-          Create User Account
-        </Text>
-        <Text className="text-sm text-slate-500 dark:text-slate-400 mb-6">
+        <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 4 }}>
+          <LordiconIcon name="user" size={32} color={theme.primary} />
+          <Text style={{ fontSize: 24, fontWeight: "900", color: theme.text, marginLeft: 8 }}>
+            Create User Account
+          </Text>
+        </View>
+        <Text style={{ fontSize: 14, color: theme.textSecondary, marginBottom: 22 }}>
           Register to discover, save, and compare PG hostels.
         </Text>
 
         {serverError ? (
-          <View className="bg-rose-50 dark:bg-rose-950 border border-rose-200 dark:border-rose-800 p-3 rounded-xl mb-4">
-            <Text className="text-rose-600 dark:text-rose-300 text-sm">{serverError}</Text>
+          <View style={{ backgroundColor: theme.dangerSoft, borderWidth: 1, borderColor: theme.danger, padding: 12, borderRadius: 14, marginBottom: 16 }}>
+            <Text style={{ color: theme.danger, fontSize: 13 }}>{serverError}</Text>
           </View>
         ) : null}
 
@@ -116,19 +131,29 @@ export default function RegisterUserScreen() {
         />
 
         {/* Date of Birth */}
-        <View className="mb-4">
-          <Text className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+        <View style={{ marginBottom: 14 }}>
+          <Text style={{ fontSize: 13, fontWeight: "600", color: theme.text, marginBottom: 6 }}>
             Date of Birth
           </Text>
-          <Pressable
+          <TouchableOpacity
             onPress={() => setShowDobPicker(true)}
-            className="h-12 px-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex-row items-center justify-between"
+            style={{
+              height: 48,
+              paddingHorizontal: 14,
+              borderRadius: 14,
+              backgroundColor: theme.surface,
+              borderWidth: 1.5,
+              borderColor: theme.borderSubtle,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
           >
-            <Text className="text-base text-slate-900 dark:text-white">{dobValue}</Text>
-            <Calendar size={18} color="#64748B" />
-          </Pressable>
+            <Text style={{ fontSize: 15, color: theme.text }}>{dobValue}</Text>
+            <Calendar size={18} color={theme.primary} />
+          </TouchableOpacity>
           {errors.dob ? (
-            <Text className="text-xs text-rose-500 mt-1">{errors.dob.message}</Text>
+            <Text style={{ fontSize: 12, color: theme.danger, marginTop: 4 }}>{errors.dob.message}</Text>
           ) : null}
           {showDobPicker ? (
             <DateTimePicker
@@ -192,61 +217,65 @@ export default function RegisterUserScreen() {
           )}
         />
 
-        {/* Gender */}
-        <Text className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+        <Text style={{ fontSize: 13, fontWeight: "600", color: theme.text, marginBottom: 6 }}>
           Gender
         </Text>
-        <View className="flex-row gap-2 mb-4">
-          {(["Male", "Female", "Other"] as const).map((g) => (
-            <Pressable
-              key={g}
-              onPress={() => setValue("gender", g)}
-              className={`flex-1 py-2.5 rounded-xl border items-center ${
-                gender === g
-                  ? "bg-indigo-600 border-indigo-600"
-                  : "bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700"
-              }`}
-            >
-              <Text
-                className={`text-sm font-semibold ${
-                  gender === g ? "text-white" : "text-slate-700 dark:text-slate-300"
-                }`}
+        <View style={{ flexDirection: "row", gap: 8, marginBottom: 14 }}>
+          {(["Male", "Female", "Other"] as const).map((g) => {
+            const active = gender === g;
+            return (
+              <TouchableOpacity
+                key={g}
+                onPress={() => setValue("gender", g)}
+                style={{
+                  flex: 1,
+                  paddingVertical: 11,
+                  borderRadius: 12,
+                  borderWidth: 1.5,
+                  alignItems: "center",
+                  backgroundColor: active ? theme.primary : theme.surface,
+                  borderColor: active ? theme.primary : theme.borderSubtle,
+                }}
               >
-                {g}
-              </Text>
-            </Pressable>
-          ))}
+                <Text style={{ fontSize: 13, fontWeight: "700", color: active ? "#FFFFFF" : theme.text }}>
+                  {g}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
         </View>
 
-        {/* Occupation */}
-        <Text className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+        <Text style={{ fontSize: 13, fontWeight: "600", color: theme.text, marginBottom: 6 }}>
           Occupation
         </Text>
-        <View className="flex-row gap-3 mb-4">
+        <View style={{ flexDirection: "row", gap: 10, marginBottom: 14 }}>
           {(
             [
               { label: "Studying", value: "student" },
               { label: "Employee", value: "employee" },
             ] as const
-          ).map((o) => (
-            <Pressable
-              key={o.value}
-              onPress={() => setValue("occupation", o.value)}
-              className={`flex-1 py-2.5 rounded-xl border items-center ${
-                occupation === o.value
-                  ? "bg-indigo-600 border-indigo-600"
-                  : "bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700"
-              }`}
-            >
-              <Text
-                className={`text-sm font-semibold ${
-                  occupation === o.value ? "text-white" : "text-slate-700 dark:text-slate-300"
-                }`}
+          ).map((o) => {
+            const active = occupation === o.value;
+            return (
+              <TouchableOpacity
+                key={o.value}
+                onPress={() => setValue("occupation", o.value)}
+                style={{
+                  flex: 1,
+                  paddingVertical: 11,
+                  borderRadius: 12,
+                  borderWidth: 1.5,
+                  alignItems: "center",
+                  backgroundColor: active ? theme.primary : theme.surface,
+                  borderColor: active ? theme.primary : theme.borderSubtle,
+                }}
               >
-                {o.label}
-              </Text>
-            </Pressable>
-          ))}
+                <Text style={{ fontSize: 13, fontWeight: "700", color: active ? "#FFFFFF" : theme.text }}>
+                  {o.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
         </View>
 
         {occupation === "student" ? (
@@ -255,39 +284,21 @@ export default function RegisterUserScreen() {
               control={control}
               name="college_name"
               render={({ field: { onChange, value } }) => (
-                <Input
-                  label="College / School Name"
-                  placeholder="Anna University"
-                  value={value}
-                  onChangeText={onChange}
-                  error={errors.college_name?.message}
-                />
+                <Input label="College / School Name" placeholder="Anna University" value={value} onChangeText={onChange} error={errors.college_name?.message} />
               )}
             />
             <Controller
               control={control}
               name="course_degree"
               render={({ field: { onChange, value } }) => (
-                <Input
-                  label="Course / Degree"
-                  placeholder="B.E. Computer Science"
-                  value={value}
-                  onChangeText={onChange}
-                  error={errors.course_degree?.message}
-                />
+                <Input label="Course / Degree" placeholder="B.E. Computer Science" value={value} onChangeText={onChange} error={errors.course_degree?.message} />
               )}
             />
             <Controller
               control={control}
               name="year_of_study"
               render={({ field: { onChange, value } }) => (
-                <Input
-                  label="Year of Study"
-                  placeholder="3rd Year"
-                  value={value}
-                  onChangeText={onChange}
-                  error={errors.year_of_study?.message}
-                />
+                <Input label="Year of Study" placeholder="3rd Year" value={value} onChangeText={onChange} error={errors.year_of_study?.message} />
               )}
             />
           </>
@@ -297,27 +308,14 @@ export default function RegisterUserScreen() {
               control={control}
               name="company_name"
               render={({ field: { onChange, value } }) => (
-                <Input
-                  label="Company Name"
-                  placeholder="Infosys / TCS"
-                  value={value}
-                  onChangeText={onChange}
-                  error={errors.company_name?.message}
-                />
+                <Input label="Company Name" placeholder="Infosys / TCS" value={value} onChangeText={onChange} error={errors.company_name?.message} />
               )}
             />
             <Controller
               control={control}
               name="years_of_experience"
               render={({ field: { onChange, value } }) => (
-                <Input
-                  label="Years of Experience"
-                  placeholder="2"
-                  keyboardType="numeric"
-                  value={value}
-                  onChangeText={onChange}
-                  error={errors.years_of_experience?.message}
-                />
+                <Input label="Years of Experience" placeholder="2" keyboardType="numeric" value={value} onChangeText={onChange} error={errors.years_of_experience?.message} />
               )}
             />
           </>
@@ -342,9 +340,9 @@ export default function RegisterUserScreen() {
           title="Register as User"
           onPress={handleSubmit(onSubmit)}
           loading={loading}
-          className="mt-2 mb-8"
+          style={{ marginTop: 8, marginBottom: 32 }}
         />
       </ScrollView>
-    </SafeAreaView>
+    </SafeScreen>
   );
 }

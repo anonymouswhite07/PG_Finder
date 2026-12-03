@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { Alert, ScrollView, Switch, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Alert, ScrollView, Switch, Text, TouchableOpacity, View } from "react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { Building, Moon } from "lucide-react-native";
+import { Moon } from "lucide-react-native";
 
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
+import { LordiconIcon } from "@/components/ui/LordiconIcon";
+import { SafeScreen, useAppTheme } from "@/components/ui/SafeScreen";
 import { ErrorState } from "@/components/ui/StateViews";
 import { getApiErrorMessage } from "@/services/api";
 import { authService } from "@/services/auth";
@@ -17,6 +18,7 @@ import { useThemeStore } from "@/store/themeStore";
 
 export default function OwnerProfileScreen() {
   const router = useRouter();
+  const theme = useAppTheme();
   const queryClient = useQueryClient();
   const { refreshToken, clearSession } = useAuthStore();
   const { isDark, toggleTheme } = useThemeStore();
@@ -32,8 +34,8 @@ export default function OwnerProfileScreen() {
 
   useEffect(() => {
     if (dashQuery.data?.owner) {
-      setFullName(dashQuery.data.owner.full_name);
-      setPhone(dashQuery.data.owner.phone);
+      setFullName(dashQuery.data.owner.full_name || "");
+      setPhone(dashQuery.data.owner.phone || "");
     }
   }, [dashQuery.data]);
 
@@ -55,12 +57,12 @@ export default function OwnerProfileScreen() {
 
   if (dashQuery.isError) {
     return (
-      <SafeAreaView className="flex-1 bg-slate-50 dark:bg-slate-950 justify-center">
+      <SafeScreen style={{ justifyContent: "center" }}>
         <ErrorState
           message={getApiErrorMessage(dashQuery.error)}
           onRetry={() => dashQuery.refetch()}
         />
-      </SafeAreaView>
+      </SafeScreen>
     );
   }
 
@@ -68,31 +70,40 @@ export default function OwnerProfileScreen() {
   const listings = dashQuery.data?.listings ?? [];
 
   return (
-    <SafeAreaView className="flex-1 bg-slate-50 dark:bg-slate-950">
-      <ScrollView contentContainerClassName="p-5 pb-12">
-        <View className="flex-row items-center mb-6">
-          <View className="w-14 h-14 rounded-2xl bg-emerald-600 items-center justify-center mr-4">
-            <Building size={28} color="#FFFFFF" />
+    <SafeScreen>
+      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 48 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 22 }}>
+          <View
+            style={{
+              width: 58,
+              height: 58,
+              borderRadius: 18,
+              backgroundColor: theme.primary,
+              alignItems: "center",
+              justifyContent: "center",
+              marginRight: 14,
+            }}
+          >
+            <LordiconIcon name="building" size={34} color="#FFFFFF" />
           </View>
-          <View className="flex-1">
-            <Text className="text-xl font-extrabold text-slate-900 dark:text-white">
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: 20, fontWeight: "900", color: theme.text }}>
               {owner?.full_name || "Loading..."}
             </Text>
-            <Text className="text-sm text-slate-500 dark:text-slate-400">{owner?.email}</Text>
+            <Text style={{ fontSize: 13, color: theme.textSecondary }}>{owner?.email}</Text>
           </View>
         </View>
 
-        <Card className="mb-4">
-          <View className="flex-row items-center justify-between mb-3">
-            <Text className="text-base font-bold text-slate-900 dark:text-white">
+        <Card style={{ marginBottom: 16 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+            <Text style={{ fontSize: 16, fontWeight: "800", color: theme.text }}>
               Owner Information
             </Text>
-            <Text
-              onPress={() => setEditing((e) => !e)}
-              className="text-sm font-semibold text-emerald-600"
-            >
-              {editing ? "Cancel" : "Edit Profile"}
-            </Text>
+            <TouchableOpacity onPress={() => setEditing((e) => !e)}>
+              <Text style={{ fontSize: 13, fontWeight: "700", color: theme.primary }}>
+                {editing ? "Cancel" : "Edit Profile"}
+              </Text>
+            </TouchableOpacity>
           </View>
 
           {editing ? (
@@ -101,41 +112,40 @@ export default function OwnerProfileScreen() {
               <Input label="Phone" value={phone} onChangeText={setPhone} keyboardType="phone-pad" maxLength={10} />
               <Button
                 title="Save Changes"
-                variant="secondary"
                 onPress={() => updateMutation.mutate()}
                 loading={updateMutation.isPending}
               />
             </>
           ) : (
-            <View className="gap-2">
-              <Text className="text-sm text-slate-600 dark:text-slate-300">
-                <Text className="font-semibold">Name:</Text> {owner?.full_name}
+            <View style={{ gap: 8 }}>
+              <Text style={{ fontSize: 14, color: theme.textSecondary }}>
+                <Text style={{ fontWeight: "700", color: theme.text }}>Name:</Text> {owner?.full_name}
               </Text>
-              <Text className="text-sm text-slate-600 dark:text-slate-300">
-                <Text className="font-semibold">Email:</Text> {owner?.email}
+              <Text style={{ fontSize: 14, color: theme.textSecondary }}>
+                <Text style={{ fontWeight: "700", color: theme.text }}>Email:</Text> {owner?.email}
               </Text>
-              <Text className="text-sm text-slate-600 dark:text-slate-300">
-                <Text className="font-semibold">Phone:</Text> {owner?.phone}
+              <Text style={{ fontSize: 14, color: theme.textSecondary }}>
+                <Text style={{ fontWeight: "700", color: theme.text }}>Phone:</Text> {owner?.phone}
               </Text>
-              <Text className="text-sm text-slate-600 dark:text-slate-300">
-                <Text className="font-semibold">Listed PGs:</Text> {listings.length}
+              <Text style={{ fontSize: 14, color: theme.textSecondary }}>
+                <Text style={{ fontWeight: "700", color: theme.text }}>Listed PGs:</Text> {listings.length}
               </Text>
             </View>
           )}
         </Card>
 
-        <Card className="mb-6 flex-row items-center justify-between">
-          <View className="flex-row items-center">
-            <Moon size={18} color="#10B981" />
-            <Text className="text-sm font-semibold text-slate-800 dark:text-slate-200 ml-2.5">
+        <Card style={{ marginBottom: 22, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <Moon size={18} color={theme.primary} />
+            <Text style={{ fontSize: 14, fontWeight: "700", color: theme.text, marginLeft: 10 }}>
               Dark Mode
             </Text>
           </View>
-          <Switch value={isDark} onValueChange={toggleTheme} />
+          <Switch value={isDark} onValueChange={toggleTheme} trackColor={{ true: theme.primary }} />
         </Card>
 
         <Button title="Logout" variant="danger" onPress={handleLogout} />
       </ScrollView>
-    </SafeAreaView>
+    </SafeScreen>
   );
 }

@@ -1,14 +1,15 @@
 import React, { useEffect, useState } from "react";
-import { Alert, Image, Pressable, ScrollView, Switch, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Alert, Image, ScrollView, Switch, Text, TouchableOpacity, View } from "react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ArrowLeft, Camera, MapPin } from "lucide-react-native";
+import { ArrowLeft, Camera } from "lucide-react-native";
 
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { LordiconIcon } from "@/components/ui/LordiconIcon";
+import { SafeScreen, useAppTheme } from "@/components/ui/SafeScreen";
 import { getApiErrorMessage } from "@/services/api";
 import { ownerService } from "@/services/owner";
 import { pgService } from "@/services/pg";
@@ -17,6 +18,7 @@ import { useAuthStore } from "@/store/authStore";
 export default function EditPGScreen() {
   const { pgId } = useLocalSearchParams<{ pgId?: string }>();
   const router = useRouter();
+  const theme = useAppTheme();
   const queryClient = useQueryClient();
   const ownerEmail = useAuthStore((s) => s.email) || "";
 
@@ -50,18 +52,18 @@ export default function EditPGScreen() {
   useEffect(() => {
     const pg = existingQuery.data;
     if (!pg) return;
-    setName(pg.name);
-    setContactPhone(pg.contact_phone);
-    setContactEmail(pg.contact_email);
-    setAddress(pg.address);
-    setCity(pg.city);
-    setLocality(pg.locality);
-    setRentMin(String(pg.rent_min));
-    setRentMax(String(pg.rent_max));
-    setGenderCategory(pg.gender_category);
-    setRoomType(pg.room_type);
-    setFoodAvailable(pg.food_available);
-    setSharingOptions(pg.sharing_options);
+    setName(pg.name || "");
+    setContactPhone(pg.contact_phone || "");
+    setContactEmail(pg.contact_email || ownerEmail);
+    setAddress(pg.address || "");
+    setCity(pg.city || "Chennai");
+    setLocality(pg.locality || "");
+    setRentMin(String(pg.rent_min ?? 8000));
+    setRentMax(String(pg.rent_max ?? 12000));
+    setGenderCategory(pg.gender_category || "boys");
+    setRoomType(pg.room_type || "both");
+    setFoodAvailable(Boolean(pg.food_available));
+    setSharingOptions(pg.sharing_options?.length ? pg.sharing_options : [2, 3]);
     setWifi(Boolean(pg.facilities?.wifi));
     setWashingMachine(Boolean(pg.facilities?.washing_machine));
     setParking(Boolean(pg.facilities?.parking));
@@ -69,7 +71,7 @@ export default function EditPGScreen() {
     if (pg.latitude && pg.longitude) {
       setCoords({ lat: pg.latitude, lng: pg.longitude });
     }
-  }, [existingQuery.data]);
+  }, [existingQuery.data, ownerEmail]);
 
   const pickPhotos = async () => {
     const res = await ImagePicker.launchImageLibraryAsync({
@@ -84,10 +86,14 @@ export default function EditPGScreen() {
   };
 
   const detectCoords = async () => {
-    const { status } = await Location.requestForegroundPermissionsAsync();
-    if (status === "granted") {
-      const pos = await Location.getCurrentPositionAsync({});
-      setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status === "granted") {
+        const pos = await Location.getCurrentPositionAsync({});
+        setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+      }
+    } catch {
+      Alert.alert("Location", "Unable to fetch GPS location.");
     }
   };
 
@@ -149,16 +155,26 @@ export default function EditPGScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white dark:bg-slate-950">
-      <ScrollView contentContainerClassName="p-6">
-        <Pressable
+    <SafeScreen>
+      <ScrollView contentContainerStyle={{ padding: 24 }}>
+        <TouchableOpacity
           onPress={() => router.back()}
-          className="mb-4 w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-900 items-center justify-center"
+          style={{
+            marginBottom: 16,
+            width: 42,
+            height: 42,
+            borderRadius: 21,
+            backgroundColor: theme.surface,
+            alignItems: "center",
+            justifyContent: "center",
+            borderWidth: 1,
+            borderColor: theme.borderSubtle,
+          }}
         >
-          <ArrowLeft size={20} color="#475569" />
-        </Pressable>
+          <ArrowLeft size={20} color={theme.primary} />
+        </TouchableOpacity>
 
-        <Text className="text-2xl font-extrabold text-slate-900 dark:text-white mb-6">
+        <Text style={{ fontSize: 24, fontWeight: "900", color: theme.text, marginBottom: 20 }}>
           {isEditing ? "Edit PG Listing" : "Add New PG Listing"}
         </Text>
 
@@ -169,124 +185,171 @@ export default function EditPGScreen() {
         <Input label="Locality" value={locality} onChangeText={setLocality} />
         <Input label="Full Address" value={address} onChangeText={setAddress} multiline />
 
-        <Pressable
+        <TouchableOpacity
           onPress={detectCoords}
-          className="flex-row items-center justify-center py-3 rounded-xl bg-indigo-50 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-800 mb-4"
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "center",
+            paddingVertical: 12,
+            borderRadius: 14,
+            backgroundColor: theme.primarySoft,
+            borderWidth: 1,
+            borderColor: theme.border,
+            marginBottom: 16,
+          }}
         >
-          <MapPin size={18} color="#4F46E5" />
-          <Text className="text-indigo-600 dark:text-indigo-300 font-semibold ml-2 text-sm">
+          <LordiconIcon name="location" size={20} color={theme.primary} />
+          <Text style={{ color: theme.primary, fontWeight: "700", marginLeft: 8, fontSize: 13 }}>
             {coords ? `Pinned (${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)})` : "Pin Current GPS Location"}
           </Text>
-        </Pressable>
+        </TouchableOpacity>
 
-        <View className="flex-row gap-3">
-          <View className="flex-1">
+        <View style={{ flexDirection: "row", gap: 10 }}>
+          <View style={{ flex: 1 }}>
             <Input label="Min Rent (INR)" value={rentMin} onChangeText={setRentMin} keyboardType="numeric" />
           </View>
-          <View className="flex-1">
+          <View style={{ flex: 1 }}>
             <Input label="Max Rent (INR)" value={rentMax} onChangeText={setRentMax} keyboardType="numeric" />
           </View>
         </View>
 
-        <Text className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Gender</Text>
-        <View className="flex-row gap-2 mb-4">
-          {(["boys", "girls", "unisex"] as const).map((g) => (
-            <Pressable
-              key={g}
-              onPress={() => setGenderCategory(g)}
-              className={`flex-1 py-2.5 rounded-xl border items-center ${
-                genderCategory === g ? "bg-emerald-600 border-emerald-600" : "border-slate-200 dark:border-slate-700"
-              }`}
-            >
-              <Text className={`text-sm font-semibold capitalize ${genderCategory === g ? "text-white" : "text-slate-700 dark:text-slate-300"}`}>
-                {g}
-              </Text>
-            </Pressable>
-          ))}
+        <Text style={{ fontSize: 13, fontWeight: "600", color: theme.text, marginBottom: 6 }}>Gender</Text>
+        <View style={{ flexDirection: "row", gap: 8, marginBottom: 14 }}>
+          {(["boys", "girls", "unisex"] as const).map((g) => {
+            const active = genderCategory === g;
+            return (
+              <TouchableOpacity
+                key={g}
+                onPress={() => setGenderCategory(g)}
+                style={{
+                  flex: 1,
+                  paddingVertical: 10,
+                  borderRadius: 12,
+                  borderWidth: 1.5,
+                  alignItems: "center",
+                  backgroundColor: active ? theme.primary : theme.surface,
+                  borderColor: active ? theme.primary : theme.borderSubtle,
+                }}
+              >
+                <Text style={{ fontSize: 13, fontWeight: "700", textTransform: "capitalize", color: active ? "#FFFFFF" : theme.text }}>
+                  {g}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
         </View>
 
-        <Text className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Room Type</Text>
-        <View className="flex-row gap-2 mb-4">
+        <Text style={{ fontSize: 13, fontWeight: "600", color: theme.text, marginBottom: 6 }}>Room Type</Text>
+        <View style={{ flexDirection: "row", gap: 8, marginBottom: 14 }}>
           {(
             [
               { label: "AC", val: "ac" },
               { label: "Non-AC", val: "non_ac" },
               { label: "Both", val: "both" },
             ] as const
-          ).map((r) => (
-            <Pressable
-              key={r.val}
-              onPress={() => setRoomType(r.val)}
-              className={`flex-1 py-2.5 rounded-xl border items-center ${
-                roomType === r.val ? "bg-indigo-600 border-indigo-600" : "border-slate-200 dark:border-slate-700"
-              }`}
-            >
-              <Text className={`text-sm font-semibold ${roomType === r.val ? "text-white" : "text-slate-700 dark:text-slate-300"}`}>
-                {r.label}
-              </Text>
-            </Pressable>
-          ))}
+          ).map((r) => {
+            const active = roomType === r.val;
+            return (
+              <TouchableOpacity
+                key={r.val}
+                onPress={() => setRoomType(r.val)}
+                style={{
+                  flex: 1,
+                  paddingVertical: 10,
+                  borderRadius: 12,
+                  borderWidth: 1.5,
+                  alignItems: "center",
+                  backgroundColor: active ? theme.primary : theme.surface,
+                  borderColor: active ? theme.primary : theme.borderSubtle,
+                }}
+              >
+                <Text style={{ fontSize: 13, fontWeight: "700", color: active ? "#FFFFFF" : theme.text }}>
+                  {r.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
         </View>
 
-        <Text className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Sharing</Text>
-        <View className="flex-row gap-2 mb-4">
-          {[1, 2, 3, 4].map((num) => (
-            <Pressable
-              key={num}
-              onPress={() => toggleSharing(num)}
-              className={`flex-1 py-2.5 rounded-xl border items-center ${
-                sharingOptions.includes(num) ? "bg-indigo-600 border-indigo-600" : "border-slate-200 dark:border-slate-700"
-              }`}
-            >
-              <Text className={`text-sm font-semibold ${sharingOptions.includes(num) ? "text-white" : "text-slate-700 dark:text-slate-300"}`}>
-                {num} Share
-              </Text>
-            </Pressable>
-          ))}
+        <Text style={{ fontSize: 13, fontWeight: "600", color: theme.text, marginBottom: 6 }}>Sharing</Text>
+        <View style={{ flexDirection: "row", gap: 8, marginBottom: 14 }}>
+          {[1, 2, 3, 4].map((num) => {
+            const active = sharingOptions.includes(num);
+            return (
+              <TouchableOpacity
+                key={num}
+                onPress={() => toggleSharing(num)}
+                style={{
+                  flex: 1,
+                  paddingVertical: 10,
+                  borderRadius: 12,
+                  borderWidth: 1.5,
+                  alignItems: "center",
+                  backgroundColor: active ? theme.primary : theme.surface,
+                  borderColor: active ? theme.primary : theme.borderSubtle,
+                }}
+              >
+                <Text style={{ fontSize: 12, fontWeight: "700", color: active ? "#FFFFFF" : theme.text }}>
+                  {num} Share
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
         </View>
 
-        <View className="flex-row items-center justify-between py-2.5">
-          <Text className="text-sm font-medium text-slate-700 dark:text-slate-300">Food Available</Text>
-          <Switch value={foodAvailable} onValueChange={setFoodAvailable} />
-        </View>
-        <View className="flex-row items-center justify-between py-2.5">
-          <Text className="text-sm font-medium text-slate-700 dark:text-slate-300">WiFi</Text>
-          <Switch value={wifi} onValueChange={setWifi} />
-        </View>
-        <View className="flex-row items-center justify-between py-2.5">
-          <Text className="text-sm font-medium text-slate-700 dark:text-slate-300">Washing Machine</Text>
-          <Switch value={washingMachine} onValueChange={setWashingMachine} />
-        </View>
-        <View className="flex-row items-center justify-between py-2.5 mb-4">
-          <Text className="text-sm font-medium text-slate-700 dark:text-slate-300">Parking</Text>
-          <Switch value={parking} onValueChange={setParking} />
+        {[
+          { label: "Food Available", val: foodAvailable, set: setFoodAvailable },
+          { label: "WiFi", val: wifi, set: setWifi },
+          { label: "Washing Machine", val: washingMachine, set: setWashingMachine },
+          { label: "Parking", val: parking, set: setParking },
+        ].map((item) => (
+          <View key={item.label} style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: theme.borderSubtle }}>
+            <Text style={{ fontSize: 14, fontWeight: "600", color: theme.text }}>{item.label}</Text>
+            <Switch value={item.val} onValueChange={item.set} trackColor={{ true: theme.primary }} />
+          </View>
+        ))}
+
+        <View style={{ marginTop: 14 }}>
+          <Input label="Description" value={description} onChangeText={setDescription} multiline />
         </View>
 
-        <Input label="Description" value={description} onChangeText={setDescription} multiline />
-
-        <Pressable
+        <TouchableOpacity
           onPress={pickPhotos}
-          className="h-14 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 flex-row items-center justify-center mb-3"
+          style={{
+            height: 54,
+            borderRadius: 14,
+            borderWidth: 1.5,
+            borderStyle: "dashed",
+            borderColor: theme.primary,
+            backgroundColor: theme.primarySoft,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "center",
+            marginBottom: 12,
+          }}
         >
-          <Camera size={18} color="#4F46E5" />
-          <Text className="text-indigo-600 font-semibold ml-2">Upload New Photos ({newPhotos.length})</Text>
-        </Pressable>
+          <Camera size={18} color={theme.primary} />
+          <Text style={{ color: theme.primary, fontWeight: "700", marginLeft: 8 }}>
+            Upload New Photos ({newPhotos.length})
+          </Text>
+        </TouchableOpacity>
+
         {newPhotos.length > 0 ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-4">
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
             {newPhotos.map((uri, idx) => (
-              <Image key={idx} source={{ uri }} className="w-20 h-20 rounded-xl mr-2" />
+              <Image key={idx} source={{ uri }} style={{ width: 80, height: 80, borderRadius: 12, marginRight: 8 }} />
             ))}
           </ScrollView>
         ) : null}
 
         <Button
           title={isEditing ? "Save PG Changes" : "Publish PG"}
-          variant="secondary"
           onPress={() => saveMutation.mutate()}
           loading={saveMutation.isPending}
-          className="mb-10"
+          style={{ marginBottom: 40 }}
         />
       </ScrollView>
-    </SafeAreaView>
+    </SafeScreen>
   );
 }

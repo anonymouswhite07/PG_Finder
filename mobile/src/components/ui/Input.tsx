@@ -1,27 +1,42 @@
 import React from "react";
-import { Text, TextInput, TextInputProps, View } from "react-native";
+import { Text, TextInput, TextInputProps, View, ViewStyle } from "react-native";
+
+import { useAppTheme } from "@/components/ui/SafeScreen";
 
 interface InputProps extends TextInputProps {
   label: string;
   error?: string;
+  containerStyle?: ViewStyle;
   containerClassName?: string;
 }
 
-export function Input({ label, error, containerClassName = "", ...props }: InputProps) {
+export function Input({ label, error, containerStyle, ...props }: InputProps) {
+  const theme = useAppTheme();
+
   return (
-    <View className={`mb-4 ${containerClassName}`}>
-      <Text className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+    <View style={[{ marginBottom: 14 }, containerStyle]}>
+      <Text style={{ fontSize: 13, fontWeight: "600", color: theme.text, marginBottom: 6 }}>
         {label}
       </Text>
       <TextInput
-        placeholderTextColor="#94A3B8"
-        className={`min-h-[48px] px-4 rounded-xl bg-slate-50 dark:bg-slate-900 border text-slate-900 dark:text-white text-base ${
-          error ? "border-rose-500" : "border-slate-200 dark:border-slate-700"
-        }`}
+        placeholderTextColor={theme.textMuted}
+        style={{
+          minHeight: 48,
+          paddingHorizontal: 14,
+          paddingVertical: 10,
+          borderRadius: 14,
+          backgroundColor: theme.surface,
+          borderWidth: 1.5,
+          borderColor: error ? theme.danger : theme.borderSubtle,
+          color: theme.text,
+          fontSize: 15,
+        }}
         {...props}
       />
       {error ? (
-        <Text className="text-xs text-rose-500 mt-1 font-medium">{error}</Text>
+        <Text style={{ fontSize: 12, color: theme.danger, marginTop: 4, fontWeight: "500" }}>
+          {error}
+        </Text>
       ) : null}
     </View>
   );

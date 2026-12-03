@@ -1,8 +1,9 @@
 import React from "react";
-import { Image, Pressable, Text, View } from "react-native";
-import { CheckCircle2, Heart, MapPin, ShieldCheck } from "lucide-react-native";
+import { Image, Text, TouchableOpacity, View } from "react-native";
 
 import { Badge } from "@/components/ui/Badge";
+import { LordiconIcon } from "@/components/ui/LordiconIcon";
+import { useAppTheme } from "@/components/ui/SafeScreen";
 import { PGListing } from "@/types";
 import { formatGenderLabel, formatRentRange, formatRoomTypeLabel } from "@/utils/format";
 
@@ -23,73 +24,123 @@ export function PGCard({
   isCompared = false,
   onToggleCompare,
 }: PGCardProps) {
+  const theme = useAppTheme();
   const coverUrl = pg.images?.[0]?.image_url;
 
   return (
-    <Pressable
+    <TouchableOpacity
+      activeOpacity={0.9}
       onPress={onPress}
-      className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 overflow-hidden mb-4 shadow-sm active:opacity-95"
+      style={{
+        backgroundColor: theme.surface,
+        borderRadius: 22,
+        borderWidth: 1,
+        borderColor: theme.borderSubtle,
+        overflow: "hidden",
+        marginBottom: 16,
+        shadowColor: "#EA580C",
+        shadowOffset: { width: 0, height: 3 },
+        shadowOpacity: 0.08,
+        shadowRadius: 10,
+        elevation: 3,
+      }}
     >
-      <View className="relative h-48 bg-slate-200 dark:bg-slate-800">
+      <View style={{ height: 190, backgroundColor: theme.surfaceMuted, position: "relative" }}>
         {coverUrl ? (
-          <Image source={{ uri: coverUrl }} className="w-full h-full" resizeMode="cover" />
+          <Image source={{ uri: coverUrl }} style={{ width: "100%", height: "100%" }} resizeMode="cover" />
         ) : (
-          <View className="w-full h-full items-center justify-center">
-            <Text className="text-slate-500 dark:text-slate-400 text-sm">No Photo Available</Text>
+          <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+            <LordiconIcon name="building" size={48} color={theme.primary} />
+            <Text style={{ color: theme.textSecondary, fontSize: 13, marginTop: 4 }}>
+              No Photo Available
+            </Text>
           </View>
         )}
 
-        <View className="absolute top-3 left-3 flex-row gap-2">
-          <View className="bg-slate-900/80 px-2.5 py-1 rounded-full flex-row items-center">
-            <ShieldCheck size={13} color="#34D399" />
-            <Text className="text-white text-xs font-semibold ml-1">
+        <View style={{ position: "absolute", top: 12, left: 12, flexDirection: "row", gap: 8 }}>
+          <View
+            style={{
+              backgroundColor: "rgba(234,88,12,0.92)",
+              paddingHorizontal: 10,
+              paddingVertical: 5,
+              borderRadius: 999,
+              flexDirection: "row",
+              alignItems: "center",
+            }}
+          >
+            <LordiconIcon name="shield" size={16} color="#FFFFFF" />
+            <Text style={{ color: "#FFFFFF", fontSize: 11, fontWeight: "700", marginLeft: 4 }}>
               Trust {pg.trust_score}%
             </Text>
           </View>
           {pg.distance_km !== null && pg.distance_km !== undefined ? (
-            <View className="bg-slate-900/80 px-2.5 py-1 rounded-full">
-              <Text className="text-white text-xs font-semibold">{pg.distance_km} km</Text>
+            <View
+              style={{
+                backgroundColor: "rgba(28,25,23,0.78)",
+                paddingHorizontal: 10,
+                paddingVertical: 5,
+                borderRadius: 999,
+              }}
+            >
+              <Text style={{ color: "#FFFFFF", fontSize: 11, fontWeight: "700" }}>
+                {pg.distance_km} km
+              </Text>
             </View>
           ) : null}
         </View>
 
         {onToggleFavourite ? (
-          <Pressable
+          <TouchableOpacity
             onPress={(e) => {
-              e.stopPropagation();
+              e.stopPropagation?.();
               onToggleFavourite();
             }}
             hitSlop={10}
-            className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 dark:bg-slate-900/90 items-center justify-center"
+            style={{
+              position: "absolute",
+              top: 12,
+              right: 12,
+              width: 38,
+              height: 38,
+              borderRadius: 19,
+              backgroundColor: "rgba(255,255,255,0.95)",
+              alignItems: "center",
+              justifyContent: "center",
+              shadowColor: "#000",
+              shadowOpacity: 0.12,
+              shadowRadius: 4,
+              elevation: 2,
+            }}
           >
-            <Heart
-              size={18}
-              color={pg.is_favourite ? "#E11D48" : "#64748B"}
-              fill={pg.is_favourite ? "#E11D48" : "transparent"}
+            <LordiconIcon
+              name="heart"
+              size={22}
+              color={pg.is_favourite ? "#EA580C" : "#A8A29E"}
+              loop={pg.is_favourite}
             />
-          </Pressable>
+          </TouchableOpacity>
         ) : null}
       </View>
 
-      <View className="p-4">
-        <View className="flex-row items-start justify-between mb-1">
-          <Text className="text-lg font-bold text-slate-900 dark:text-white flex-1 mr-2" numberOfLines={1}>
+      <View style={{ padding: 16 }}>
+        <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 4 }}>
+          <Text style={{ fontSize: 17, fontWeight: "800", color: theme.text, flex: 1, marginRight: 8 }} numberOfLines={1}>
             {pg.name}
           </Text>
-          <Text className="text-sm font-bold text-indigo-600 dark:text-indigo-400">
+          <Text style={{ fontSize: 14, fontWeight: "800", color: theme.primary }}>
             {formatRentRange(pg.rent_min, pg.rent_max)}
           </Text>
         </View>
 
-        <View className="flex-row items-center mb-3">
-          <MapPin size={14} color="#64748B" />
-          <Text className="text-xs text-slate-500 dark:text-slate-400 ml-1 flex-1" numberOfLines={1}>
+        <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 12 }}>
+          <LordiconIcon name="location" size={18} color={theme.primary} />
+          <Text style={{ fontSize: 12, color: theme.textSecondary, marginLeft: 4, flex: 1 }} numberOfLines={1}>
             {pg.locality}, {pg.city}
           </Text>
         </View>
 
-        <View className="flex-row flex-wrap gap-2 items-center">
-          <Badge label={formatGenderLabel(pg.gender_category)} tone="indigo" />
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
+          <Badge label={formatGenderLabel(pg.gender_category)} tone="orange" />
           <Badge label={formatRoomTypeLabel(pg.room_type)} tone="slate" />
           <Badge
             label={pg.food_available ? "With Food" : "No Food"}
@@ -101,28 +152,39 @@ export function PGCard({
         </View>
 
         {showCompareToggle && onToggleCompare ? (
-          <Pressable
+          <TouchableOpacity
+            activeOpacity={0.8}
             onPress={(e) => {
-              e.stopPropagation();
+              e.stopPropagation?.();
               onToggleCompare();
             }}
-            className={`mt-3 py-2 px-3 rounded-xl border flex-row items-center justify-center ${
-              isCompared
-                ? "bg-indigo-50 dark:bg-indigo-950 border-indigo-500"
-                : "border-slate-200 dark:border-slate-700"
-            }`}
+            style={{
+              marginTop: 12,
+              paddingVertical: 9,
+              paddingHorizontal: 12,
+              borderRadius: 12,
+              borderWidth: 1.5,
+              borderColor: isCompared ? theme.primary : theme.borderSubtle,
+              backgroundColor: isCompared ? theme.primarySoft : theme.surface,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
           >
-            <CheckCircle2 size={16} color={isCompared ? "#4F46E5" : "#94A3B8"} />
+            <LordiconIcon name="shield" size={18} color={isCompared ? theme.primary : theme.textMuted} />
             <Text
-              className={`ml-1.5 text-xs font-semibold ${
-                isCompared ? "text-indigo-600 dark:text-indigo-300" : "text-slate-600 dark:text-slate-300"
-              }`}
+              style={{
+                marginLeft: 6,
+                fontSize: 12,
+                fontWeight: "700",
+                color: isCompared ? theme.primary : theme.textSecondary,
+              }}
             >
               {isCompared ? "Selected for Comparison" : "Select to Compare"}
             </Text>
-          </Pressable>
+          </TouchableOpacity>
         ) : null}
       </View>
-    </Pressable>
+    </TouchableOpacity>
   );
 }

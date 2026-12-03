@@ -13,13 +13,13 @@ const WIDGET_LAYOUT_XML = `<?xml version="1.0" encoding="utf-8"?>
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:padding="16dp"
-    android:background="#1E1B4B">
+    android:background="#EA580C">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="PG FINDER DAILY QUOTE"
-        android:textColor="#A5B4FC"
+        android:textColor="#FFEDD5"
         android:textSize="10sp"
         android:textStyle="bold" />
 
@@ -40,7 +40,7 @@ const WIDGET_LAYOUT_XML = `<?xml version="1.0" encoding="utf-8"?>
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:text="— PG Finder Daily"
-        android:textColor="#C7D2FE"
+        android:textColor="#FFEDD5"
         android:textSize="11sp" />
 
     <TextView
@@ -49,7 +49,7 @@ const WIDGET_LAYOUT_XML = `<?xml version="1.0" encoding="utf-8"?>
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:text="Tap to explore nearby PGs"
-        android:textColor="#34D399"
+        android:textColor="#FFFFFF"
         android:textSize="11sp"
         android:textStyle="bold" />
 </LinearLayout>

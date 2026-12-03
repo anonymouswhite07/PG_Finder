@@ -1,11 +1,11 @@
 import React from "react";
-import { FlatList, RefreshControl, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { FlatList, RefreshControl, Text, TouchableOpacity, View } from "react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 
 import { PGCard } from "@/components/pg/PGCard";
 import { Button } from "@/components/ui/Button";
+import { SafeScreen, useAppTheme } from "@/components/ui/SafeScreen";
 import { EmptyState, ErrorState, PGCardSkeleton } from "@/components/ui/StateViews";
 import { getApiErrorMessage } from "@/services/api";
 import { pgService } from "@/services/pg";
@@ -13,6 +13,7 @@ import { useCompareStore } from "@/store/compareStore";
 
 export default function FavouritesScreen() {
   const router = useRouter();
+  const theme = useAppTheme();
   const queryClient = useQueryClient();
   const { selected, togglePG, clear, isSelected } = useCompareStore();
 
@@ -39,25 +40,39 @@ export default function FavouritesScreen() {
   const items = favQuery.data ?? [];
 
   return (
-    <SafeAreaView className="flex-1 bg-slate-50 dark:bg-slate-950">
-      <View className="px-5 pt-4 pb-3 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 flex-row items-center justify-between">
+    <SafeScreen>
+      <View
+        style={{
+          paddingHorizontal: 20,
+          paddingTop: 14,
+          paddingBottom: 14,
+          backgroundColor: theme.surface,
+          borderBottomWidth: 1,
+          borderBottomColor: theme.borderSubtle,
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+        }}
+      >
         <View>
-          <Text className="text-xl font-extrabold text-slate-900 dark:text-white">
+          <Text style={{ fontSize: 20, fontWeight: "900", color: theme.text }}>
             Saved Favourites
           </Text>
-          <Text className="text-xs text-slate-500 dark:text-slate-400">
+          <Text style={{ fontSize: 12, color: theme.textSecondary }}>
             Select 2 or more PGs to compare side by side
           </Text>
         </View>
         {selected.length > 0 ? (
-          <Text onPress={clear} className="text-xs font-bold text-rose-500">
-            Clear ({selected.length})
-          </Text>
+          <TouchableOpacity onPress={clear}>
+            <Text style={{ fontSize: 12, fontWeight: "700", color: theme.danger }}>
+              Clear ({selected.length})
+            </Text>
+          </TouchableOpacity>
         ) : null}
       </View>
 
       {favQuery.isLoading ? (
-        <View className="p-5">
+        <View style={{ padding: 20 }}>
           <PGCardSkeleton />
           <PGCardSkeleton />
         </View>
@@ -73,6 +88,8 @@ export default function FavouritesScreen() {
           contentContainerStyle={{ padding: 20, paddingBottom: 100 }}
           refreshControl={
             <RefreshControl
+              tintColor={theme.primary}
+              colors={[theme.primary]}
               refreshing={favQuery.isRefetching}
               onRefresh={() => favQuery.refetch()}
             />
@@ -99,13 +116,32 @@ export default function FavouritesScreen() {
       )}
 
       {selected.length >= 2 ? (
-        <View className="absolute bottom-4 left-5 right-5 bg-white dark:bg-slate-900 p-3 rounded-2xl border border-indigo-200 dark:border-indigo-800 shadow-lg flex-row items-center justify-between">
-          <Text className="text-sm font-bold text-slate-900 dark:text-white ml-2">
+        <View
+          style={{
+            position: "absolute",
+            bottom: 16,
+            left: 20,
+            right: 20,
+            backgroundColor: theme.surface,
+            padding: 12,
+            borderRadius: 18,
+            borderWidth: 1.5,
+            borderColor: theme.primary,
+            shadowColor: theme.primary,
+            shadowOpacity: 0.2,
+            shadowRadius: 10,
+            elevation: 6,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <Text style={{ fontSize: 14, fontWeight: "800", color: theme.text, marginLeft: 8 }}>
             {selected.length} PGs selected
           </Text>
           <Button title="Compare Now" onPress={handleCompare} />
         </View>
       ) : null}
-    </SafeAreaView>
+    </SafeScreen>
   );
 }
