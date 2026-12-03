@@ -46,6 +46,17 @@ app.mount("/uploads", StaticFiles(directory=str(uploads_dir)), name="uploads")
 app.include_router(api_router, prefix=settings.API_V1_PREFIX)
 
 
+@app.get("/", tags=["Health"])
+def root():
+    return {
+        "status": "ok",
+        "service": settings.APP_NAME,
+        "docs": "/docs",
+        "health": "/health",
+        "api_prefix": settings.API_V1_PREFIX,
+    }
+
+
 @app.get("/health", tags=["Health"])
 def health_check():
     return {"status": "ok", "service": settings.APP_NAME}
