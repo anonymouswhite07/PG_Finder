@@ -4,6 +4,7 @@ import uuid
 
 import boto3
 from fastapi import HTTPException, UploadFile, status
+import httpx
 
 from app.core.config import get_settings
 
@@ -39,6 +40,26 @@ async def upload_pg_image(file: UploadFile, pg_id: str) -> str:
         "image/webp": ".webp",
     }[file.content_type]
     filename = f"{pg_id}/{uuid.uuid4()}{ext}"
+
+    # Use Supabase Storage if configured
+    if settings.SUPABASE_URL and settings.SUPABASE_SERVICE_ROLE_KEY:
+        base_url = settings.SUPABASE_URL.rstrip("/")
+        bucket = settings.SUPABASE_STORAGE_BUCKET or "pg-images"
+        upload_url = f"{base_url}/storage/v1/object/{bucket}/{filename}"
+        headers = {
+            "Authorization": f"Bearer {settings.SUPABASE_SERVICE_ROLE_KEY}",
+            "apikey": settings.SUPABASE_SERVICE_ROLE_KEY,
+            "Content-Type": file.content_type,
+            "x-upsert": "true",
+        }
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            res = await client.post(upload_url, headers=headers, content=content)
+        if res.status_code not in (200, 201):
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail=f"Supabase Storage upload failed: {res.text}",
+            )
+        return f"{base_url}/storage/v1/object/public/{bucket}/{filename}"
 
     # Use Cloudflare R2 if configured
     if (

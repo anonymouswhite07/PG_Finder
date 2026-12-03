@@ -28,3 +28,9 @@ services:
           property: connectionString
       - key: CORS_ORIGINS
         value: '["*"]'
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: pg-images

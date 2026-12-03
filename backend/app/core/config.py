@@ -23,6 +23,10 @@ class Settings(BaseSettings):
     R2_BUCKET_NAME: str = "pg-finder-images"
     R2_PUBLIC_URL: str = ""
 
+    SUPABASE_URL: str = ""
+    SUPABASE_SERVICE_ROLE_KEY: str = ""
+    SUPABASE_STORAGE_BUCKET: str = "pg-images"
+
     FIREBASE_CREDENTIALS_PATH: str = ""
     FIREBASE_CREDENTIALS_JSON: str = ""
 
