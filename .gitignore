@@ -1,0 +1,46 @@
+# Environment & Secrets (never commit real credentials)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+google-services.json
+GoogleService-Info.plist
+*firebase*adminsdk*.json
+*serviceAccount*.json
+
+# Python / Backend
+backend/.venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite
+*.sqlite3
+.pytest_cache/
+backend/uploads/
+
+# Node / Expo / Mobile
+node_modules/
+mobile/.expo/
+mobile/.expo-export-check/
+mobile/dist/
+mobile/web-build/
+# Native android/ios dirs are generated cleanly via `npx expo prebuild`
+# Custom Kotlin widget source & config plugin live in mobile/android-widget/ and mobile/plugins/
+mobile/android/
+mobile/ios/
+*.apk
+*.aab
+*.ipa
+*.hbc
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+yarn-error.log*

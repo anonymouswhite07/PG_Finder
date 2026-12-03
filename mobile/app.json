@@ -1,0 +1,58 @@
+{
+  "expo": {
+    "name": "PG Finder",
+    "slug": "pg-finder",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "pgfinder",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "backgroundColor": "#0F172A"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.pgfinder.app",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "PG Finder uses your location to discover nearby PG hostels.",
+        "NSPhotoLibraryUsageDescription": "PG Finder lets owners upload PG hostel photographs."
+      }
+    },
+    "android": {
+      "package": "com.pgfinder.app",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "POST_NOTIFICATIONS",
+        "RECEIVE_BOOT_COMPLETED"
+      ],
+      "config": {
+        "googleMaps": {
+          "apiKey": "YOUR_GOOGLE_MAPS_API_KEY"
+        }
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow PG Finder to detect nearby PG hostels."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#4F46E5"
+        }
+      ],
+      "./plugins/withAndroidWidget",
+      "expo-asset",
+      "expo-font"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
