@@ -66,6 +66,7 @@ export function LordiconIcon({
       autoPlay={autoPlay}
       loop={loop}
       speed={speed}
+      progress={autoPlay ? undefined : 0.5}
       colorFilters={colorFilters}
       style={{ width: size, height: size }}
     />

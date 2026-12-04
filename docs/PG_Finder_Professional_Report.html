@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>PG Finder — Final Technical, Build Validation, Security &amp; AI Audit Report</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    color: #1C1917;
+    background: #FFFFFF;
+    margin: 0;
+    padding: 0;
+    font-size: 9.8pt;
+    line-height: 1.5;
+  }
+  .cover {
+    background: linear-gradient(135deg, #EA580C 0%, #F97316 100%);
+    color: #FFFFFF;
+    padding: 42px 34px;
+    border-radius: 16px;
+    margin-bottom: 22px;
+    page-break-after: always;
+  }
+  .cover .pill {
+    display: inline-block;
+    background: rgba(255,255,255,0.22);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 8.5pt;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .cover h1 { margin: 0 0 10px 0; font-size: 27pt; font-weight: 900; line-height: 1.15; }
+  .cover .sub { color: #FFEDD5; font-size: 12pt; margin: 0 0 26px 0; }
+  .cover-table { width: 100%; border-collapse: collapse; margin-top: 20px; background: rgba(255,255,255,0.12); border-radius: 10px; overflow: hidden; }
+  .cover-table td { border: 1px solid rgba(255,255,255,0.22); padding: 9px 12px; color: #FFFFFF; font-size: 9.5pt; }
+  .cover-table td:first-child { font-weight: 700; width: 32%; color: #FFEDD5; }
+  h2 {
+    color: #EA580C;
+    font-size: 13pt;
+    font-weight: 800;
+    border-bottom: 2px solid #FED7AA;
+    padding-bottom: 4px;
+    margin: 18px 0 8px 0;
+    page-break-after: avoid;
+  }
+  h3 { color: #1C1917; font-size: 10.8pt; font-weight: 700; margin: 12px 0 5px 0; page-break-after: avoid; }
+  p { margin: 5px 0 8px 0; }
+  ul, ol { margin: 5px 0 10px 0; padding-left: 20px; }
+  li { margin-bottom: 3px; }
+  code {
+    background: #FFF7ED;
+    color: #C2410C;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: Consolas, monospace;
+    font-size: 8.4pt;
+  }
+  pre {
+    background: #1C1917;
+    color: #FFF7ED;
+    padding: 11px 13px;
+    border-radius: 8px;
+    font-family: Consolas, monospace;
+    font-size: 8pt;
+    line-height: 1.42;
+    white-space: pre-wrap;
+    page-break-inside: avoid;
+  }
+  table.data {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 14px 0;
+    font-size: 8.8pt;
+    page-break-inside: avoid;
+  }
+  table.data th {
+    background: #EA580C;
+    color: #FFFFFF;
+    text-align: left;
+    padding: 7px 9px;
+    font-weight: 700;
+  }
+  table.data td {
+    border: 1px solid #FED7AA;
+    padding: 6px 9px;
+    vertical-align: top;
+  }
+  table.data tr:nth-child(even) td { background: #FFF9F5; }
+  .callout {
+    background: #FFF7ED;
+    border-left: 4px solid #EA580C;
+    padding: 10px 13px;
+    border-radius: 6px;
+    margin: 10px 0;
+    page-break-inside: avoid;
+  }
+  .footer {
+    margin-top: 20px;
+    padding-top: 8px;
+    border-top: 1px solid #E7E5E4;
+    font-size: 8.5pt;
+    color: #78716C;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="pill">Technical, Build Validation, Security &amp; AI Audit Report</div>
+  <h1>PG Finder — Paying Guest Accommodation Marketplace</h1>
+  <p class="sub">Android Release APK · iOS Simulator EAS Build Pipeline · FastAPI &amp; PostgreSQL Backend · Security &amp; Algorithmic Audit</p>
+  <table class="cover-table">
+    <tr><td>Repository</td><td>https://github.com/anonymouswhite07/PG_Finder</td></tr>
+    <tr><td>Application ID</td><td>com.pgfinder.app (Version 1.0.0)</td></tr>
+    <tr><td>EAS Project</td><td>@white_0807/pg-finder (a4cc30dd-379c-4e6b-b2b9-733509e8e60d)</td></tr>
+    <tr><td>Mobile Stack</td><td>React Native 0.76.6 · Expo SDK 52.0.25 · TypeScript 5.7.2 · Expo Router 4.0.22</td></tr>
+    <tr><td>Backend Stack</td><td>Python 3.14.3 · FastAPI 0.165.0 · SQLAlchemy 2.1.9 · Alembic 1.20.1 · Redis 8.2.0</td></tr>
+    <tr><td>Security &amp; Native</td><td>Argon2id · PyJWT · SecureStore · Kotlin Android Home-Screen Widget</td></tr>
+    <tr><td>Report Date</td><td>December 3, 2026</td></tr>
+  </table>
+</div>
+
+<h2>2. Executive Summary</h2>
+<p><strong>PG Finder</strong> is a full-stack, dual-role Paying Guest (PG) hostel marketplace supporting <strong>Normal Users (PG Seekers)</strong> and <strong>PG Owners</strong> inside one unified mobile application backed by a modular FastAPI REST API and normalized 12-table database.</p>
+<ul>
+  <li><strong>Android Build</strong>: Verified release APK at <code>mobile/android/app/build/outputs/apk/release/PG_Finder.apk</code> (<code>89,244,884</code> bytes, SHA256 <code>FC21E37CACBFEBC2FB8D769D59A5315F158CBD1E82BD8065BADCAC750A92CCC9</code>), tested on Android emulator <code>Pixel_9a</code>.</li>
+  <li><strong>iOS Build Pipeline</strong>: iOS JavaScript/Hermes bundle verified via <code>npx expo export --platform ios</code> (3,046 modules, 7.07 MB). Cloud iOS Simulator build configured in <code>mobile/eas.json</code> (<code>ios-simulator</code>) and completed on Expo EAS (Build ID <code>1253540d-9f0b-4920-a5f8-d8dfe91cf5e9</code>, Status: <strong>FINISHED</strong>).</li>
+  <li><strong>Physical iPhone Limitation</strong>: Without an Apple Developer Program membership, a physical-device <code>.ipa</code> cannot be generated; the EAS Simulator build outputs a simulator-compatible archive (<code>.app</code>), not an <code>.ipa</code>.</li>
+  <li><strong>Automated QA</strong>: Backend <code>pytest</code> <strong>6/6 passed</strong>; Mobile <code>tsc --noEmit</code> <strong>0 errors</strong>; Mobile Jest <strong>7/7 passed</strong> across 2 suites.</li>
+</ul>
+
+<h2>3. Project Introduction</h2>
+<p>Students and working professionals relocating to new cities face fragmented, unverified PG listings, while hostel owners lack a privacy-safe mobile tool to publish rooms and monitor interest. PG Finder unifies discovery, side-by-side comparison, completeness scoring, push notifications, and daily motivation in one clean Orange &amp; White mobile interface.</p>
+
+<h2>4. Problem Statement</h2>
+<ol>
+  <li>Lack of unified filtering across gender, AC/Non-AC, food availability, 1–4 sharing, and monthly rent ranges.</li>
+  <li>Incomplete listings missing photos, coordinates, or verified contact fields.</li>
+  <li>No side-by-side comparison workflow for shortlisted hostels.</li>
+  <li>Potential exposure of seeker personal information to PG owners if interest analytics are not isolated at the API/SQL layer.</li>
+</ol>
+
+<h2>5. Project Objectives</h2>
+<ul>
+  <li>Support both Normal Users and PG Owners in one Expo React Native app with role-based routing.</li>
+  <li>Enforce strict owner privacy isolation at the PostgreSQL/SQLAlchemy query layer (aggregate counts only).</li>
+  <li>Implement new-PG push alerts, 8:00 AM IST daily quotes, a Kotlin Android home-screen widget, and PG Trust Score.</li>
+  <li>Maintain an honest, reproducible Android APK and EAS iOS Simulator build pipeline without Apple Developer signing credentials.</li>
+</ul>
+
+<h2>6. Application Features &amp; Implementation Audit</h2>
+<table class="data">
+  <tr><th>Feature</th><th>Status</th><th>Source Location</th></tr>
+  <tr><td>Animated Splash Screen (Reanimated + Lordicon)</td><td>Implemented</td><td><code>mobile/app/index.tsx</code></td></tr>
+  <tr><td>Onboarding, Role Selection, Login, Signup, Forgot/Reset Password</td><td>Implemented (Email delivery partial)</td><td><code>mobile/app/(auth)/*.tsx</code>, <code>backend/app/api/v1/auth.py</code></td></tr>
+  <tr><td>User Home (GPS, Manual Location, Budget Calc, Quote, Nearby, Recent)</td><td>Implemented</td><td><code>mobile/app/(user)/home.tsx</code></td></tr>
+  <tr><td>Explore / All PG (Search, Filters, Sort, Pagination, Map Toggle)</td><td>Implemented</td><td><code>mobile/app/(user)/explore.tsx</code>, <code>FilterSheet.tsx</code></td></tr>
+  <tr><td>Favourites &amp; Side-by-Side Comparison (2–4 PGs)</td><td>Implemented</td><td><code>favourites.tsx</code>, <code>mobile/app/pg/compare.tsx</code></td></tr>
+  <tr><td>PG Details (Gallery, Trust Score, Facilities, SafePGMap, Call/Share)</td><td>Implemented</td><td><code>mobile/app/pg/[id].tsx</code>, <code>SafeMapCard.tsx</code></td></tr>
+  <tr><td>Owner Dashboard, Create/Edit PG, Multi-Photo Upload</td><td>Implemented</td><td><code>mobile/app/(owner)/dashboard.tsx</code>, <code>edit-pg.tsx</code></td></tr>
+  <tr><td>Owner Aggregate Favourites Count (Zero PII)</td><td>Implemented &amp; Tested</td><td><code>backend/app/api/v1/owner.py</code>, <code>favourites.tsx</code></td></tr>
+  <tr><td>PG Trust Score Engine (0–100 Completeness)</td><td>Implemented &amp; Tested</td><td><code>backend/app/services/trust_score.py</code>, <code>TrustScoreCard.tsx</code></td></tr>
+  <tr><td>Daily Quote (<code>Asia/Kolkata</code> + 8 AM Local Notification)</td><td>Implemented</td><td><code>quote_service.py</code>, <code>notifications.ts</code></td></tr>
+  <tr><td>Native Kotlin Android Home-Screen Widget</td><td>Implemented (Android-Only)</td><td><code>mobile/android-widget/*.kt</code>, <code>plugins/withAndroidWidget.js</code></td></tr>
+</table>
+
+<h2>7. User Roles and Workflows</h2>
+<pre>Authentication Workflow:
+[App Launch: index.tsx] -> Hydrate JWT &amp; Role (expo-secure-store)
+  ├── No Token -> Onboarding -> Role Select -> Login / User Register / Owner Register
+  ├── role == "user"  -> /(user)/home (4 Tabs: Home, All PG, Favourites, Profile)
+  └── role == "owner" -> /(owner)/dashboard (3 Tabs: Home, Favourites [Count Only], Profile)
+
+PG Listing &amp; Notification Workflow:
+[Owner: POST /api/v1/pg] -> Validate Payload -> Compute Trust Score (0-100)
+  -> DB Commit (pg_listings + pg_facilities + pg_images)
+  -> Post-Commit FCM Broadcast (topic: all_users) + notification_logs
+  -> Notification Tap -> Deep Link to /pg/{pg_id}</pre>
+
+<h2>8. System Architecture</h2>
+<pre>+-----------------------------------------------------------------------------+
+|                        REACT NATIVE / EXPO MOBILE APP                       |
+|  Expo Router v4 | TypeScript 5.7 | Zustand 5 + SecureStore | TanStack Q 5  |
+|  React Hook Form + Zod | Reanimated 3.16 | Lordicon (Lottie 7.1)           |
+|  +----------------------------------+  +----------------------------------+ |
+|  | Expo Notifications (8 AM IST)    |  | Kotlin Android Home Widget       | |
+|  +----------------------------------+  +----------------------------------+ |
++--------------------------------------+--------------------------------------+
+                                       | HTTPS / REST JSON / JWT Bearer
+                                       v
++-----------------------------------------------------------------------------+
+|                           FASTAPI BACKEND (PYTHON)                          |
+|  FastAPI 0.165 | Pydantic 2.14 | Argon2 | PyJWT | Rate Limiter | RBAC      |
++-----------+------------------------------+--------------------------+-------+
+            v                              v                          v
++-----------------------+    +-------------------------+    +-----------------+
+| PostgreSQL / SQLite   |    | Redis (with In-Memory   |    | Object Storage  |
+| SQLAlchemy 2 + Alembic|    | Fallback)               |    | Supabase / R2 / |
+| 12 Normalized Tables  |    | Revocation &amp; RateLimit  |    | /uploads Dev    |
++-----------------------+    +-------------------------+    +-----------------+
+                                           v
+                             +-------------------------+
+                             | Firebase Cloud Messaging|
+                             +-------------------------+</pre>
+
+<h2>9. Frontend Technology Stack (Verified)</h2>
+<table class="data">
+  <tr><th>Package</th><th>Version</th><th>Role</th></tr>
+  <tr><td><code>react</code> / <code>react-native</code></td><td><code>18.3.1</code> / <code>0.76.6</code></td><td>Cross-platform mobile UI runtime</td></tr>
+  <tr><td><code>expo</code> / <code>expo-router</code></td><td><code>~52.0.25</code> / <code>4.0.22</code></td><td>Expo SDK 52 workflow &amp; file-based routing</td></tr>
+  <tr><td><code>typescript</code></td><td><code>^5.7.2</code></td><td>Strict compile-time type safety</td></tr>
+  <tr><td><code>zustand</code> + <code>expo-secure-store</code></td><td><code>^5.0.2</code> / <code>~14.0.1</code></td><td>Encrypted token persistence &amp; state management</td></tr>
+  <tr><td><code>@tanstack/react-query</code> + <code>axios</code></td><td><code>^5.62.7</code> / <code>^1.7.9</code></td><td>Server caching, pull-to-refresh, JWT refresh interceptor</td></tr>
+  <tr><td><code>react-hook-form</code> + <code>zod</code></td><td><code>^7.54.2</code> / <code>^3.24.1</code></td><td>Validation (email, Indian mobile, conditional occupation)</td></tr>
+  <tr><td><code>react-native-reanimated</code> + <code>lottie-react-native</code></td><td><code>~3.16.1</code> / <code>7.1.0</code></td><td>Animated splash screen &amp; 10 bundled Lordicon JSON icons</td></tr>
+  <tr><td><code>expo-location</code>, <code>react-native-maps</code>, <code>expo-notifications</code></td><td><code>~18.0.5</code> / <code>1.18.0</code> / <code>~0.29.11</code></td><td>GPS discovery, maps, local/push notifications</td></tr>
+</table>
+
+<h2>10. Backend Technology Stack (Verified)</h2>
+<table class="data">
+  <tr><th>Technology</th><th>Installed Version</th><th>Role</th></tr>
+  <tr><td>Python / FastAPI / Uvicorn</td><td><code>3.14.3</code> / <code>0.165.0</code> / <code>0.55.0</code></td><td>REST API &amp; ASGI runtime (<code>3.12.8</code> in Render)</td></tr>
+  <tr><td>SQLAlchemy / Alembic / Psycopg</td><td><code>2.1.9</code> / <code>1.20.1</code> / <code>3.3.9</code></td><td>12-table ORM, migrations, PostgreSQL driver</td></tr>
+  <tr><td>argon2-cffi / PyJWT / Redis</td><td><code>25.1.0</code> / <code>2.15.1</code> / <code>8.2.0</code></td><td>Argon2id hashing, JWT auth, revocation &amp; rate limiting</td></tr>
+  <tr><td>boto3 / httpx / firebase-admin</td><td><code>1.44.18</code> / <code>0.28.1</code> / <code>7.8.0</code></td><td>Cloudflare R2, Supabase Storage, FCM topic messaging</td></tr>
+</table>
+
+<h2>11. Database Architecture</h2>
+<pre>users (UUID PK)
+ ├── 1:1 ── user_profiles (user_id FK CASCADE, UNIQUE)
+ ├── 1:1 ── owner_profiles (user_id FK CASCADE, UNIQUE)
+ ├── 1:N ── pg_listings (owner_id FK CASCADE)
+ │           ├── 1:N ── pg_images
+ │           ├── 1:1 ── pg_facilities
+ │           └── 1:N ── notification_logs
+ ├── 1:N ── favourites [UNIQUE(user_id, pg_id)]
+ ├── 1:N ── recently_viewed [UNIQUE(user_id, pg_id)]
+ ├── 1:1 ── listing_comparisons
+ └── 1:N ── notification_tokens
+
+daily_quotes (quote_date UNIQUE, indexed)</pre>
+
+<h2>12. API Architecture</h2>
+<p>Mounted at <code>/api/v1</code> (Swagger at <code>/docs</code>, ReDoc at <code>/redoc</code>, health checks at <code>GET /</code> and <code>GET /health</code>): Auth (6 endpoints), Users (2), PG Listings (7), Favourites (3), Comparison (2), Owner Privacy-Safe (3), Notifications (2), Quotes (1). See <code>docs/PG_Finder_API_Documentation.md</code>.</p>
+
+<h2>13. AI and Intelligent Systems (Strict Classification)</h2>
+<table class="data">
+  <tr><th>Classification</th><th>System / Algorithm</th><th>Implementation &amp; Input/Output</th><th>Status</th></tr>
+  <tr><td><strong>A. Development-Time AI</strong></td><td>Antigravity Agentic AI (Gemini)</td><td>Used during engineering for architecture synthesis, code generation, crash debugging, and test authoring (not in app runtime).</td><td>Completed</td></tr>
+  <tr><td><strong>B. Runtime AI / ML Model</strong></td><td><strong>None Integrated</strong></td><td>No LLM API, neural network, or ML inference model is integrated into the runtime application.</td><td>Planned</td></tr>
+  <tr><td><strong>C. Rule-Based Scoring</strong></td><td>PG Trust Score Engine</td><td>Weighted 0–100 completeness formula across 6 dimensions + missing items + non-verification disclaimer (<code>trust_score.py</code>).</td><td>Implemented</td></tr>
+  <tr><td><strong>C. Geospatial Formula</strong></td><td>Haversine Distance Engine</td><td>Great-circle spherical distance in km between seeker GPS &amp; PG coordinates (<code>pg_service.py</code>).</td><td>Implemented</td></tr>
+  <tr><td><strong>C. Financial Rule</strong></td><td>Rent Budget Calculator</td><td>35%-of-income affordability rule + monthly expense projection (<code>RentBudgetCalculatorModal.tsx</code>).</td><td>Implemented</td></tr>
+  <tr><td><strong>C. Deterministic Index</strong></td><td>Asia/Kolkata Daily Quote</td><td><code>date.toordinal() % len(BUILTIN_QUOTES)</code> synced across API, dashboards, 8 AM local alerts &amp; Kotlin widget.</td><td>Implemented</td></tr>
+</table>
+
+<h2>14. Location &amp; Geospatial Services · 15. Notification Architecture</h2>
+<p><code>expo-location</code> requests foreground GPS permission on Home mount with manual fallback via <code>LocationPickerModal</code>. <code>SafePGMap</code> wraps <code>react-native-maps</code> in an error boundary with coordinate/Maps-link fallback when <code>EXPO_PUBLIC_GOOGLE_MAPS_API_KEY</code> is unconfigured on Android. Notifications combine post-commit FCM topic broadcasts (<code>all_users</code>) and 8:00 AM <code>Asia/Kolkata</code> daily local schedules.</p>
+
+<h2>16. Security Architecture &amp; Findings</h2>
+<div class="callout">
+  <strong>Owner Privacy Isolation:</strong> <code>GET /api/v1/owner/favourites/count</code> and <code>GET /api/v1/owner/dashboard</code> execute <code>COUNT(*)</code> aggregate queries only and never join or expose user PII.
+</div>
+<table class="data">
+  <tr><th>Finding</th><th>Severity</th><th>Evidence</th><th>Recommended Fix</th><th>Status</th></tr>
+  <tr><td>Wildcard CORS Origins</td><td>Medium</td><td><code>CORS_ORIGINS=["*"]</code> in <code>config.py</code> &amp; <code>render.yaml</code></td><td>Restrict to explicit allowed origins in production</td><td>Open (Config)</td></tr>
+  <tr><td>Dev JWT Secret Default</td><td>Medium</td><td>Static default in <code>config.py</code> (Render uses <code>generateValue</code>)</td><td>Fail startup if default secret used when <code>APP_ENV=production</code></td><td>Mitigated on Render</td></tr>
+  <tr><td>Cleartext HTTP &amp; Debug Signing</td><td>Low/Med</td><td><code>usesCleartextTraffic="true"</code>, <code>signingConfigs.debug</code></td><td>Use HTTPS-only &amp; private keystore before Play Store</td><td>Open (Pre-Store)</td></tr>
+  <tr><td>Reset Password Email</td><td>Low</td><td><code>forgot_password</code> caches token without SMTP send</td><td>Connect transactional email provider</td><td>Partial</td></tr>
+  <tr><td><code>/auth/refresh</code> UUID Lookup</td><td>Low</td><td>Raw string comparison before UUID cast in <code>auth.py</code></td><td>Parse <code>UUID(str(user_id))</code> up front</td><td>Fixed &amp; Verified</td></tr>
+</table>
+
+<h2>17. Testing &amp; Quality Assurance</h2>
+<table class="data">
+  <tr><th>Suite / Check</th><th>Total</th><th>Passed</th><th>Failed</th><th>Notes</th></tr>
+  <tr><td>Backend <code>pytest -v</code></td><td>6</td><td>6</td><td>0</td><td>Includes auth refresh/revocation &amp; owner privacy PII check</td></tr>
+  <tr><td>Mobile <code>tsc --noEmit</code></td><td>1</td><td>1</td><td>0</td><td>0 TypeScript errors</td></tr>
+  <tr><td>Mobile Jest (<code>npm test</code>)</td><td>7</td><td>7</td><td>0</td><td>2 suites (`validation.test.ts`, `components.test.tsx`)</td></tr>
+  <tr><td><code>npx expo export --platform ios</code></td><td>1</td><td>1</td><td>0</td><td>3,046 modules, 7.07 MB Hermes bytecode</td></tr>
+  <tr><td>Android Emulator Smoke Test</td><td>1</td><td>1</td><td>0</td><td>Installed &amp; launched on <code>Pixel_9a</code> (PID <code>6581</code>)</td></tr>
+  <tr><td>Physical iPhone Test</td><td>—</td><td>—</td><td>—</td><td><strong>NOT TESTED</strong> (No Apple Developer membership / device)</td></tr>
+</table>
+
+<h2>18. Android Build · 19. iOS Simulator Pipeline · 20. Apple Membership Limitation</h2>
+<p><strong>Android APK:</strong> <code>mobile/android/app/build/outputs/apk/release/PG_Finder.apk</code> (<code>89,244,884</code> bytes, SHA256 <code>FC21E37CACBFEBC2FB8D769D59A5315F158CBD1E82BD8065BADCAC750A92CCC9</code>).</p>
+<p><strong>iOS Simulator Build (EAS):</strong> Configured in <code>mobile/eas.json</code> (<code>ios-simulator</code> with <code>"distribution": "internal"</code>, <code>"ios": { "simulator": true }</code>) and completed on EAS project <code>@white_0807/pg-finder</code> (Build ID <code>1253540d-9f0b-4920-a5f8-d8dfe91cf5e9</code>, Status: <strong>FINISHED</strong>, Duration: <code>635.6s</code>). Build URL: <code>https://expo.dev/accounts/white_0807/projects/pg-finder/builds/1253540d-9f0b-4920-a5f8-d8dfe91cf5e9</code> · Simulator Artifact (<code>.tar.gz</code>): <code>https://expo.dev/artifacts/eas/72177D2keoiYwtgCJHZerZDxzPPM43SnM3oMmvd07NI.tar.gz</code>. See <code>docs/PG_Finder_Build_Status.md</code>.</p>
+<p><strong>Apple Developer Limitation:</strong> Without an Apple Developer Program membership ($99/yr), Ad Hoc/App Store <code>.ipa</code> files cannot be signed for physical iPhones. Simulator builds produce an iOS Simulator <code>.app</code> archive, not a physical-device <code>.ipa</code>. With macOS + Xcode + a free Apple Personal Team, limited 7-day USB testing on a single personal device is possible; the <code>production</code> profile in <code>eas.json</code> remains ready for future App Store / TestFlight builds.</p>
+
+<h2>21. Known Limitations · 22. Future Enhancements · 23. Conclusion · 24. References</h2>
+<ul>
+  <li><strong>Limitations</strong>: Physical iPhone untested; widget is Android-only; external FCM/R2/Maps keys use local fallbacks when unset; <code>expo-doctor</code> (17/18) notes minor patch advisories intentionally preserved for Android build stability.</li>
+  <li><strong>Future Enhancements</strong>: Apple Developer signing &amp; TestFlight <code>.ipa</code>, SwiftUI WidgetKit iOS widget, LLM natural-language PG search, SMTP reset emails, in-app chat/booking, Play Store upload keystore.</li>
+  <li><strong>Conclusion</strong>: PG Finder delivers a verified Android APK, privacy-enforced FastAPI backend, automated tests, and a working EAS iOS Simulator build pipeline without Apple Developer membership.</li>
+</ul>
+
+<div class="footer">
+  PG Finder Final Technical Documentation · Repository: https://github.com/anonymouswhite07/PG_Finder · Test-Only Demo Accounts: user.demo@pgfinder.in / DemoUser123! · owner.demo@pgfinder.in / DemoOwner123!
+</div>
+
+</body>
+</html>

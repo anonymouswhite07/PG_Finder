@@ -43,6 +43,22 @@ def test_user_student_registration_and_login(client):
     assert me_res.status_code == 200
     assert me_res.json()["college_name"] == "SRM University"
 
+    # Refresh token flow
+    refresh_tok = login_res.json()["refresh_token"]
+    ref_res = client.post("/api/v1/auth/refresh", json={"refresh_token": refresh_tok})
+    assert ref_res.status_code == 200
+    assert "access_token" in ref_res.json()
+
+    # Logout revokes refresh token
+    logout_res = client.post(
+        "/api/v1/auth/logout",
+        headers={"Authorization": f"Bearer {token}"},
+        json={"refresh_token": refresh_tok},
+    )
+    assert logout_res.status_code == 200
+    revoked_res = client.post("/api/v1/auth/refresh", json={"refresh_token": refresh_tok})
+    assert revoked_res.status_code == 401
+
 
 def test_user_employee_validation_and_phone_check(client):
     # Missing company_name for employee -> 422

@@ -25,6 +25,7 @@ backend/uploads/
 
 # Node / Expo / Mobile
 node_modules/
+.expo/
 mobile/.expo/
 mobile/.expo-export-check/
 mobile/dist/

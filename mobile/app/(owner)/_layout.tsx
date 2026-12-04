@@ -1,7 +1,7 @@
 import React from "react";
 import { Tabs } from "expo-router";
+import { Heart, Home, User } from "lucide-react-native";
 
-import { LordiconIcon } from "@/components/ui/LordiconIcon";
 import { useAppTheme } from "@/components/ui/SafeScreen";
 
 export default function OwnerTabsLayout() {
@@ -30,27 +30,21 @@ export default function OwnerTabsLayout() {
         name="dashboard"
         options={{
           title: "Home",
-          tabBarIcon: ({ color, focused }) => (
-            <LordiconIcon name="home" size={24} color={color} loop={focused} autoPlay={focused} />
-          ),
+          tabBarIcon: ({ color, size }) => <Home size={size ?? 22} color={color} />,
         }}
       />
       <Tabs.Screen
         name="favourites"
         options={{
           title: "Favourites",
-          tabBarIcon: ({ color, focused }) => (
-            <LordiconIcon name="heart" size={24} color={color} loop={focused} autoPlay={focused} />
-          ),
+          tabBarIcon: ({ color, size }) => <Heart size={size ?? 22} color={color} />,
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
           title: "Profile",
-          tabBarIcon: ({ color, focused }) => (
-            <LordiconIcon name="user" size={24} color={color} loop={focused} autoPlay={focused} />
-          ),
+          tabBarIcon: ({ color, size }) => <User size={size ?? 22} color={color} />,
         }}
       />
       <Tabs.Screen

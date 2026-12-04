@@ -1,7 +1,7 @@
 import React from "react";
 import { Tabs } from "expo-router";
+import { Compass, Heart, Home, User } from "lucide-react-native";
 
-import { LordiconIcon } from "@/components/ui/LordiconIcon";
 import { useAppTheme } from "@/components/ui/SafeScreen";
 
 export default function UserTabsLayout() {
@@ -30,36 +30,28 @@ export default function UserTabsLayout() {
         name="home"
         options={{
           title: "Home",
-          tabBarIcon: ({ color, focused }) => (
-            <LordiconIcon name="home" size={24} color={color} loop={focused} autoPlay={focused} />
-          ),
+          tabBarIcon: ({ color, size }) => <Home size={size ?? 22} color={color} />,
         }}
       />
       <Tabs.Screen
         name="explore"
         options={{
           title: "All PG",
-          tabBarIcon: ({ color, focused }) => (
-            <LordiconIcon name="compass" size={24} color={color} loop={focused} autoPlay={focused} />
-          ),
+          tabBarIcon: ({ color, size }) => <Compass size={size ?? 22} color={color} />,
         }}
       />
       <Tabs.Screen
         name="favourites"
         options={{
           title: "Favourites",
-          tabBarIcon: ({ color, focused }) => (
-            <LordiconIcon name="heart" size={24} color={color} loop={focused} autoPlay={focused} />
-          ),
+          tabBarIcon: ({ color, size }) => <Heart size={size ?? 22} color={color} />,
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
           title: "Profile",
-          tabBarIcon: ({ color, focused }) => (
-            <LordiconIcon name="user" size={24} color={color} loop={focused} autoPlay={focused} />
-          ),
+          tabBarIcon: ({ color, size }) => <User size={size ?? 22} color={color} />,
         }}
       />
     </Tabs>

@@ -210,13 +210,15 @@ def refresh_tokens(payload: RefreshTokenRequest, db: Session = Depends(get_db)):
     if jti and cache_store.get_value(f"revoked:{jti}"):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Refresh token revoked.")
 
-    user_id = decoded.get("sub")
-    user = db.query(User).filter(User.email != "", User.id == user_id).first()
-    if user is None:
-        # Fallback UUID lookup
-        from uuid import UUID
+    from uuid import UUID
 
-        user = db.query(User).filter(User.id == UUID(user_id)).first()
+    user_id = decoded.get("sub")
+    try:
+        user_uuid = UUID(str(user_id))
+    except (ValueError, TypeError):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token subject.")
+
+    user = db.query(User).filter(User.id == user_uuid).first()
     if user is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found.")
 
