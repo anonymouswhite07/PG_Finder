@@ -32,6 +32,14 @@ workflows:
         working_directory: mobile/ios
         script: |
           pod install
+          python3 -c '
+          import pathlib, re
+          p = pathlib.Path("Pods/Pods.xcodeproj/project.pbxproj")
+          s = p.read_text()
+          def bump(m):
+              return "IPHONEOS_DEPLOYMENT_TARGET = 15.1;" if float(m.group(1)) < 15.1 else m.group(0)
+          p.write_text(re.sub(r"IPHONEOS_DEPLOYMENT_TARGET = \"?(\d+(?:\.\d+)?)\"?;", bump, s))
+          '
       - name: Inspect generated Xcode workspace and schemes
         working_directory: mobile/ios
         script: |
