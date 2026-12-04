@@ -116,7 +116,7 @@ workflows:
             echo "IPA export skipped: signed device-installable IPA requires Apple Distribution Certificate and Provisioning Profile."
           fi
     artifacts:
-      - mobile/ios/build/*.ipa
-      - mobile/ios/build/*.xcarchive.zip
-      - build/ios/ipa/*.ipa
+      - $CM_BUILD_DIR/mobile/ios/build/*.ipa
+      - $CM_BUILD_DIR/mobile/ios/build/*.xcarchive.zip
+      - $CM_BUILD_DIR/build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
