@@ -7,8 +7,9 @@ workflows:
     environment:
       vars:
         BUNDLE_ID: "com.pgfinder.app"
+        EXPO_PUBLIC_API_URL: "https://pg-finder-api-uwx6.onrender.com/api/v1"
       node: lts
-      xcode: latest
+      xcode: "16.4"
       cocoapods: default
     triggering:
       events:
