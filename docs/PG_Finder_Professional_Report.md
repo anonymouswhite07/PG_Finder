@@ -286,7 +286,7 @@ To maintain strict engineering transparency, this report separates **development
 | Mobile Jest (`npm test`) | **7 Passed / 2 Suites** | `validation.test.ts` (3), `components.test.tsx` (4) |
 | iOS JS/Hermes Export | **Passed** | `npx expo export --platform ios` (`7.07 MB`, `3,046` modules) |
 | Android Emulator Smoke Test | **Passed** | `PG_Finder.apk` installed & launched on `Pixel_9a` (`PID 6581`, 0 runtime crashes) |
-| Physical iPhone Device Test | **NOT TESTED** | Blocked by absence of Apple Developer membership & physical iPhone |
+| Physical iPhone Device Test | **NOT TESTED** | USB iPhone detected on Windows, but build blocked without Apple Developer membership / macOS Xcode (`xtool` incompatible with RN/Expo/CocoaPods) |
 
 ---
 
@@ -314,7 +314,7 @@ To maintain strict engineering transparency, this report separates **development
 
 - **Why a Distributable `.ipa` Cannot Be Built Without Membership**: Apple requires an active **Apple Developer Program membership ($99/year)** to generate Ad Hoc, Development, or App Store provisioning profiles and distribution certificates for installing `.ipa` files onto physical iPhones.
 - **Simulator Artifact Distinction**: An `ios-simulator` EAS build produces an **iOS Simulator application archive (`.app` inside `.tar.gz`)** runnable on macOS Xcode iOS Simulator — **it is NOT an `.ipa` and cannot be installed on a physical iPhone**.
-- **Personal Team Note**: If a macOS machine with Xcode and a free Apple Personal Team ID is available, a developer can locally run `npx expo prebuild --platform ios` and deploy to one personal USB-connected iPhone for 7-day-expiring testing (push notifications and some capabilities remain restricted).
+- **Personal Team & `xtool` Investigation Note**: If a macOS machine with Xcode and a free Apple Personal Team ID is available, a developer can locally run `npx expo prebuild --platform ios` and deploy to one personal USB-connected iPhone for 7-day-expiring testing (`docs/IOS_FREE_SIGNING_GUIDE.md`). We also audited [`xtool-org/xtool`](https://github.com/xtool-org/xtool) (`v1.24.0` & `v2.0.0-beta.2`) as a potential Windows/Linux cross-platform build/sign option; it is **incompatible** with PG Finder's React Native `0.76.6` / Expo SDK 52 / CocoaPods / Hermes / New Architecture pipeline (`docs/XTOOL_COMPATIBILITY_REPORT.md`).
 - **Future Production Readiness**: The `production` profile in `mobile/eas.json` remains intact for immediate App Store / TestFlight `.ipa` builds once an Apple Developer account is linked.
 
 ---
@@ -352,4 +352,7 @@ PG Finder delivers a complete, tested, security-audited mobile accommodation mar
 - Security & Privacy Audit: `docs/PG_Finder_Security_Audit.md`
 - Test & QA Report: `docs/PG_Finder_Test_Report.md`
 - Build & Artifact Status: `docs/PG_Finder_Build_Status.md`
+- `xtool` Compatibility Proof: `docs/XTOOL_COMPATIBILITY_REPORT.md`
+- Free Apple ID Signing Guide: `docs/IOS_FREE_SIGNING_GUIDE.md`
+- iOS Device Test Report: `docs/IOS_DEVICE_TEST_REPORT.md`
 - Repository: `https://github.com/anonymouswhite07/PG_Finder`
