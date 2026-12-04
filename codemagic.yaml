@@ -38,18 +38,21 @@ workflows:
           set -e
           ls -la
           WORKSPACE=$(find . -maxdepth 1 -name "*.xcworkspace" -print | head -n 1 | sed 's|^\./||')
-          if [ -z "$WORKSPACE" ]; then
-            echo "ERROR: No .xcworkspace generated in mobile/ios"
+          XCODEPROJ=$(find . -maxdepth 1 -name "*.xcodeproj" -print | head -n 1 | sed 's|^\./||')
+          if [ -z "$WORKSPACE" ] || [ -z "$XCODEPROJ" ]; then
+            echo "ERROR: Missing .xcworkspace or .xcodeproj in mobile/ios"
             exit 1
           fi
           echo "Detected Workspace: $WORKSPACE"
+          echo "Detected Project: $XCODEPROJ"
+          xcodebuild -list -project "$XCODEPROJ"
           xcodebuild -list -workspace "$WORKSPACE"
-          SCHEME=$(xcodebuild -list -workspace "$WORKSPACE" | awk '/Schemes:/{flag=1; next} flag && NF{gsub(/^[ \t]+|[ \t]+$/, ""); print; exit}')
+          SCHEME=$(xcodebuild -list -project "$XCODEPROJ" | awk '/Schemes:/{flag=1; next} flag && NF{gsub(/^[ \t]+|[ \t]+$/, ""); print; exit}')
           if [ -z "$SCHEME" ]; then
-            echo "ERROR: No Xcode scheme found in $WORKSPACE"
+            echo "ERROR: No Xcode scheme found in $XCODEPROJ"
             exit 1
           fi
-          echo "Detected Scheme: $SCHEME"
+          echo "Detected App Scheme: $SCHEME"
           echo "DETECTED_WORKSPACE=$WORKSPACE" >> "$CM_ENV"
           echo "DETECTED_SCHEME=$SCHEME" >> "$CM_ENV"
       - name: Build Release archive for physical iOS devices (iphoneos)
