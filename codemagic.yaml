@@ -1,0 +1,111 @@
+workflows:
+  pg-finder-ios-device:
+    name: PG Finder iOS Device Build (iphoneos)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    working_directory: mobile
+    environment:
+      vars:
+        BUNDLE_ID: "com.pgfinder.app"
+      node: lts
+      xcode: latest
+      cocoapods: default
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+          source: true
+    scripts:
+      - name: Install npm dependencies
+        script: |
+          npm ci
+      - name: Run TypeScript & Jest validation
+        script: |
+          npx tsc --noEmit
+          npm test -- --watchAll=false
+      - name: Generate iOS native project via Expo Prebuild
+        script: |
+          npx expo prebuild --platform ios --no-install
+      - name: Install CocoaPods dependencies
+        working_directory: mobile/ios
+        script: |
+          pod install
+      - name: Inspect generated Xcode workspace and schemes
+        working_directory: mobile/ios
+        script: |
+          set -e
+          ls -la
+          WORKSPACE=$(find . -maxdepth 1 -name "*.xcworkspace" -print | head -n 1 | sed 's|^\./||')
+          if [ -z "$WORKSPACE" ]; then
+            echo "ERROR: No .xcworkspace generated in mobile/ios"
+            exit 1
+          fi
+          echo "Detected Workspace: $WORKSPACE"
+          xcodebuild -list -workspace "$WORKSPACE"
+          SCHEME=$(xcodebuild -list -workspace "$WORKSPACE" | awk '/Schemes:/{flag=1; next} flag && NF{gsub(/^[ \t]+|[ \t]+$/, ""); print; exit}')
+          if [ -z "$SCHEME" ]; then
+            echo "ERROR: No Xcode scheme found in $WORKSPACE"
+            exit 1
+          fi
+          echo "Detected Scheme: $SCHEME"
+          echo "DETECTED_WORKSPACE=$WORKSPACE" >> "$CM_ENV"
+          echo "DETECTED_SCHEME=$SCHEME" >> "$CM_ENV"
+      - name: Build Release archive for physical iOS devices (iphoneos)
+        working_directory: mobile/ios
+        script: |
+          set -euo pipefail
+          mkdir -p "$CM_BUILD_DIR/mobile/ios/build" /tmp/xcodebuild_logs
+          ARCHIVE_PATH="$CM_BUILD_DIR/mobile/ios/build/${DETECTED_SCHEME}.xcarchive"
+
+          if [ -n "${CM_PROVISIONING_PROFILE:-}" ] && [ -n "${CM_CERTIFICATE:-}" ]; then
+            echo "Manual signing credentials detected; configuring Keychain and building signed IPA..."
+            keychain initialize
+            mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+            echo "$CM_PROVISIONING_PROFILE" | base64 --decode > "$HOME/Library/MobileDevice/Provisioning Profiles/pgfinder.mobileprovision"
+            echo "$CM_CERTIFICATE" | base64 --decode > /tmp/cert.p12
+            keychain add-certificates --certificate /tmp/cert.p12 --password "${CM_CERTIFICATE_PASSWORD:-}"
+            xcode-project use-profiles
+            xcodebuild \
+              -workspace "$DETECTED_WORKSPACE" \
+              -scheme "$DETECTED_SCHEME" \
+              -configuration Release \
+              -sdk iphoneos \
+              -destination 'generic/platform=iOS' \
+              -archivePath "$ARCHIVE_PATH" \
+              archive | tee /tmp/xcodebuild_logs/xcodebuild-archive.log
+            xcode-project build-ipa \
+              --workspace "$CM_BUILD_DIR/mobile/ios/$DETECTED_WORKSPACE" \
+              --scheme "$DETECTED_SCHEME"
+          else
+            echo "No Apple Developer signing credentials configured (Apple Developer Program membership required for signed IPA export)."
+            echo "Proceeding with unsigned Release compilation and xcarchive generation for iphoneos SDK..."
+            xcodebuild \
+              -workspace "$DETECTED_WORKSPACE" \
+              -scheme "$DETECTED_SCHEME" \
+              -configuration Release \
+              -sdk iphoneos \
+              -destination 'generic/platform=iOS' \
+              -archivePath "$ARCHIVE_PATH" \
+              archive \
+              CODE_SIGN_IDENTITY="" \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGNING_ALLOWED=NO | tee /tmp/xcodebuild_logs/xcodebuild-archive.log
+
+            APP_BUNDLE=$(find "$ARCHIVE_PATH/Products/Applications" -maxdepth 1 -name "*.app" -print | head -n 1)
+            if [ -z "$APP_BUNDLE" ]; then
+              echo "ERROR: Expected .app bundle inside $ARCHIVE_PATH/Products/Applications"
+              exit 1
+            fi
+            echo "=== Verified iphoneos App Bundle Info.plist ==="
+            plutil -p "$APP_BUNDLE/Info.plist" | grep -E "CFBundleIdentifier|CFBundleShortVersionString|CFBundleVersion|DTPlatformName|DTSDKName|MinimumOSVersion" || true
+            ls -la "$APP_BUNDLE/Frameworks" || true
+            (cd "$CM_BUILD_DIR/mobile/ios/build" && zip -r "${DETECTED_SCHEME}-iphoneos-unsigned.xcarchive.zip" "${DETECTED_SCHEME}.xcarchive")
+            echo "IPA export skipped: signed device-installable IPA requires Apple Distribution Certificate and Provisioning Profile."
+          fi
+    artifacts:
+      - mobile/ios/build/*.ipa
+      - mobile/ios/build/*.xcarchive.zip
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
