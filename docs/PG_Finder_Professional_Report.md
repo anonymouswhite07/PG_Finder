@@ -5,7 +5,7 @@
 **Repository**: `https://github.com/anonymouswhite07/PG_Finder`  
 **Bundle / Application ID**: `com.pgfinder.app`  
 **EAS Project**: `@white_0807/pg-finder` (`a4cc30dd-379c-4e6b-b2b9-733509e8e60d`)  
-**Report Date**: December 3, 2026  
+**Report Date**: December 4, 2026  
 
 ---
 
@@ -14,7 +14,7 @@
 | Field | Details |
 |---|---|
 | **Application Name** | PG Finder — Paying Guest Accommodation Marketplace |
-| **Target Platforms** | Android (Verified Release APK) & iOS (EAS Cloud iOS Simulator Build Pipeline) |
+| **Target Platforms** | Android (Verified Release APK) & iOS (EAS Simulator + Codemagic `iphoneos18.5` Cloud Build, Verified on Physical iPhone) |
 | **Mobile Stack** | React Native `0.76.6`, Expo SDK `52.0.25`, TypeScript `5.7.2`, Expo Router `4.0.22` |
 | **Backend Stack** | Python `3.14.3`, FastAPI `0.165.0`, SQLAlchemy `2.1.9`, Alembic `1.20.1`, PostgreSQL / SQLite, Redis `8.2.0` |
 | **Security Stack** | Argon2id (`argon2-cffi 25.1.0`), PyJWT `2.15.1`, `expo-secure-store 14.0.1`, RBAC, Rate Limiting |
@@ -29,8 +29,8 @@
 
 ### Summary of Verified Status
 - **Android Build**: Release APK built (`mobile/android/app/build/outputs/apk/release/PG_Finder.apk`, `89,244,884` bytes, SHA256 `FC21E37CACBFEBC2FB8D769D59A5315F158CBD1E82BD8065BADCAC750A92CCC9`), installed and smoke-tested on Android emulator `Pixel_9a`.
-- **iOS Build Pipeline**: iOS JavaScript/Hermes bundle export (`npx expo export --platform ios`) passed cleanly (`3,046` modules, `7.07 MB` bytecode). Cloud iOS Simulator build configured in `mobile/eas.json` (`ios-simulator` profile) and queued/executed on Expo Application Services (EAS) without requiring an Apple Developer Program membership.
-- **Physical iPhone `.ipa` Limitation**: Without an Apple Developer Program membership and macOS/Xcode signing credentials, a physical-device-distributable `.ipa` cannot be generated; this report clearly distinguishes the iOS Simulator build artifact from a signed `.ipa`.
+- **iOS Build Pipelines**: iOS JavaScript/Hermes bundle export (`npx expo export --platform ios`) passed cleanly (`3,046` modules, `7.07 MB` bytecode). Cloud iOS Simulator build completed on EAS (`1253540d-9f0b-4920-a5f8-d8dfe91cf5e9`), **and** a native `arm64` `iphoneos18.5` physical-device archive (`PGFinder-iphoneos-unsigned.xcarchive.zip`, `44.56 MB`) was built on Codemagic's free `mac_mini_m2` runner (`Build ID: 6b1271762a25a1c71c7d9479`, `Xcode 16.4`).
+- **Physical iPhone Verification & Signing Boundary**: Repackaged `PGFinder.ipa` (`7,433,151` bytes, Render backend URL bundled) was signed via **Sideloadly** with a free Apple ID and **confirmed launching & working cleanly on a physical iPhone (`iPhone OS 27.2`)** with Developer Mode enabled (resolving an initial `Xcode 27.2` SDK `UIScene` trap identified via `.ips` crash logs). Generating an App Store / TestFlight / Ad Hoc distribution `.ipa` without Developer Mode or 7-day expiry still requires a paid Apple Developer Program (\$99/year) membership.
 - **Automated Verification**: Backend `pytest` passed **6/6** tests (including strict owner-privacy PII leak prevention); Mobile TypeScript check (`tsc --noEmit`) passed with **0 errors**; Mobile Jest (`jest-expo`) passed **7/7** tests across **2/2** suites.
 
 ---
@@ -286,7 +286,7 @@ To maintain strict engineering transparency, this report separates **development
 | Mobile Jest (`npm test`) | **7 Passed / 2 Suites** | `validation.test.ts` (3), `components.test.tsx` (4) |
 | iOS JS/Hermes Export | **Passed** | `npx expo export --platform ios` (`7.07 MB`, `3,046` modules) |
 | Android Emulator Smoke Test | **Passed** | `PG_Finder.apk` installed & launched on `Pixel_9a` (`PID 6581`, 0 runtime crashes) |
-| Physical iPhone Device Test | **NOT TESTED** | USB iPhone detected on Windows, but build blocked without Apple Developer membership / macOS Xcode (`xtool` incompatible with RN/Expo/CocoaPods) |
+| Physical iPhone Device Test | **PASSED (Sideloadly Free Dev)** | Built on Codemagic `mac_mini_m2` (`Xcode 16.4` / `iphoneos18.5`), signed via Sideloadly (Developer Mode), confirmed launching cleanly on `iPhone OS 27.2`; Store/Ad Hoc `.ipa` still requires paid Apple Developer Program |
 
 ---
 
@@ -299,14 +299,12 @@ To maintain strict engineering transparency, this report separates **development
 
 ---
 
-## 19. iOS Build and Deployment (EAS Simulator Pipeline)
+## 19. iOS Builds (EAS Simulator & Codemagic `iphoneos18.5` Cloud Build)
 
 - **`mobile/eas.json`** preserves `development`, `preview`, and `production` profiles while configuring `ios-simulator` (`"distribution": "internal"`, `"ios": { "simulator": true }`).
 - **`mobile/app.json`** configures `ios.bundleIdentifier: "com.pgfinder.app"`, `supportsTablet: true`, `NSLocationWhenInUseUsageDescription`, `NSPhotoLibraryUsageDescription`, and `NSCameraUsageDescription`.
-- **Cloud Build Execution**: Linked `@white_0807/pg-finder` (`a4cc30dd-379c-4e6b-b2b9-733509e8e60d`) and completed `eas build --platform ios --profile ios-simulator` (**Status: `FINISHED`**, Duration: `635.6s`, Build ID: `1253540d-9f0b-4920-a5f8-d8dfe91cf5e9`).
-- **EAS Build Logs URL**: `https://expo.dev/accounts/white_0807/projects/pg-finder/builds/1253540d-9f0b-4920-a5f8-d8dfe91cf5e9`
-- **Simulator Artifact URL**: `https://expo.dev/artifacts/eas/72177D2keoiYwtgCJHZerZDxzPPM43SnM3oMmvd07NI.tar.gz` (expires `2026-12-18T05:16:27.937Z`).
-- Full build metadata is recorded in `docs/PG_Finder_Build_Status.md`.
+- **EAS Cloud Simulator Build**: Linked `@white_0807/pg-finder` (`a4cc30dd-379c-4e6b-b2b9-733509e8e60d`) and completed `eas build --platform ios --profile ios-simulator` (**Status: `FINISHED`**, Duration: `635.6s`, Build ID: `1253540d-9f0b-4920-a5f8-d8dfe91cf5e9`, Logs: `https://expo.dev/accounts/white_0807/projects/pg-finder/builds/1253540d-9f0b-4920-a5f8-d8dfe91cf5e9`).
+- **Codemagic Physical-Device (`iphoneos`) Build (`codemagic.yaml`)**: Built `PGFinder` natively on Codemagic's free `mac_mini_m2` tier using `Xcode 16.4` (`iphoneos18.5` SDK, `Build ID: 6b1271762a25a1c71c7d9479`, Duration: `6m 41s`, `** ARCHIVE SUCCEEDED **` -> `PGFinder-iphoneos-unsigned.xcarchive.zip`, `44.56 MB`). During physical-device verification on `iPhone OS 27.2`, pulled `.ips` crash logs pinpointed an iOS 27 SDK `UIScene` trap (`___UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption_block_invoke`) under `Xcode 27.2`, which was resolved by pinning `Xcode 16.4` (`iphoneos18.5`) and embedding `EXPO_PUBLIC_API_URL`. Repackaged `PGFinder.ipa` (`7,433,151` bytes) was signed with a free Apple ID via **Sideloadly** and **confirmed running smoothly on physical iPhone hardware**. See `docs/CODEMAGIC_IOS_BUILD_REPORT.md` and `docs/IOS_CLOUD_BUILD_REPORT.md`.
 
 ---
 
@@ -321,7 +319,7 @@ To maintain strict engineering transparency, this report separates **development
 
 ## 21. Known Limitations
 
-1. **No Physical iOS Device Verification**: iOS UI and notifications have not been executed on physical iPhone hardware.
+1. **Free Sideloaded iOS Limitations**: Physical iPhone verification used a free Apple ID via Sideloadly (7-day profile expiry, requires iOS **Developer Mode**, and no APNs remote push entitlement). Store / TestFlight / Ad Hoc distribution still requires a paid Apple Developer Program (\$99/year).
 2. **Android-Only Home Widget**: No iOS WidgetKit extension exists; the home-screen widget is Android-only.
 3. **External Credentials Optional Fallbacks**: Without Firebase JSON, Cloudflare R2/Supabase Storage keys, or a live Google Maps API key, the app uses local/simulated fallbacks.
 4. **Forgot Password Email**: Token generation and verification work end-to-end, but automated email delivery requires connecting an SMTP provider.
@@ -341,7 +339,7 @@ To maintain strict engineering transparency, this report separates **development
 
 ## 23. Conclusion
 
-PG Finder delivers a complete, tested, security-audited mobile accommodation marketplace for seekers and PG owners. Android APK generation and emulator verification are complete, backend APIs and owner privacy controls are verified by automated tests, and the EAS iOS Simulator pipeline provides a clean, honest iOS build path without requiring an Apple Developer Program membership.
+PG Finder delivers a complete, tested, security-audited mobile accommodation marketplace for seekers and PG owners. Android APK generation and emulator verification are complete, backend APIs and owner privacy controls are verified by automated tests, EAS provides a verified iOS Simulator pipeline, and Codemagic `mac_mini_m2` (`Xcode 16.4` / `iphoneos18.5`) enabled verified physical iPhone sideload launch testing without purchasing an Apple Developer membership.
 
 ---
 
@@ -355,4 +353,6 @@ PG Finder delivers a complete, tested, security-audited mobile accommodation mar
 - `xtool` Compatibility Proof: `docs/XTOOL_COMPATIBILITY_REPORT.md`
 - Free Apple ID Signing Guide: `docs/IOS_FREE_SIGNING_GUIDE.md`
 - iOS Device Test Report: `docs/IOS_DEVICE_TEST_REPORT.md`
+- EAS Cloud iOS Build Report: `docs/IOS_CLOUD_BUILD_REPORT.md`
+- Codemagic `iphoneos` Cloud Build Report: `docs/CODEMAGIC_IOS_BUILD_REPORT.md`
 - Repository: `https://github.com/anonymouswhite07/PG_Finder`

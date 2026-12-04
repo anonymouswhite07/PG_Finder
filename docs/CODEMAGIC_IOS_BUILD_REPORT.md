@@ -30,8 +30,9 @@ Verified directly against [`https://codemagic.io/pricing/`](https://codemagic.io
   - `instance_type: mac_mini_m2`
   - `working_directory: mobile`
   - `node: lts` (resolved `v26.14.0` on builder)
-  - `xcode: latest` (resolved `Xcode 27.2`, Build `27B52`, SDK `iphoneos27.2`)
+  - `xcode: "16.4"` (Build `16F6`, SDK `iphoneos18.5` — pinned from `latest` `Xcode 27.2` after on-device `.ips` crash diagnostics)
   - `cocoapods: default` (`1.17.0`)
+  - `EXPO_PUBLIC_API_URL: "https://pg-finder-api-uwx6.onrender.com/api/v1"`
 - **Pipeline Steps Executed**:
   1. `npm ci` + `npx tsc --noEmit` + `npm test -- --watchAll=false`
   2. `npx expo prebuild --platform ios --no-install`
@@ -50,55 +51,45 @@ Verified directly against [`https://codemagic.io/pricing/`](https://codemagic.io
 | **1** | `6b125ba62a25a1c71c7d8c89` | `8d8bc03` | `failed` | `2m 9s` | `expo prebuild` & `pod install` succeeded; scheme auto-detection from workspace picked Pod scheme `boost` instead of `PGFinder`. Fixed in `a796f90`. |
 | **2** | `6b125d2e2a25a1c71c7d8d25` | `a796f90` | `failed` (exit `65`) | `5m 9s` | Detected `PGFinder.xcworkspace` + `PGFinder` scheme; Xcode `27.2` rejected CocoaPods privacy/resource targets (`lottie-react-native-Lottie_React_Native_Privacy`, `RNCAsyncStorage-RNCAsyncStorage_resources`, `react-native-maps-ReactNativeMapsPrivacy`, `lottie-ios-LottiePrivacyInfo`) with `IPHONEOS_DEPLOYMENT_TARGET` `11.0`/`13.0`/`13.4` (`< 15.0`). Fixed in `93f68ce`. |
 | **3** | `6b125f4e2a25a1c71c7d8dfc` | `93f68ce` | `finished` | `8m 28s` | **`** ARCHIVE SUCCEEDED **`** for `iphoneos27.2`; workflow-relative artifact glob omitted `.xcarchive.zip` from panel. Fixed in `d06dea0`. |
-| **4** | **`6b12622a2a25a1c71c7d8efe`** | **`d06dea0`** | **`finished`** | **`8m 22s`** | **All 10 steps succeeded**; published `PGFinder-iphoneos-unsigned.xcarchive.zip` (`44.12 MB`) & logs (`684.57 KB`). |
+| **4** | `6b12622a2a25a1c71c7d8efe` | `d06dea0` | `finished` | `8m 22s` | Published `PGFinder-iphoneos-unsigned.xcarchive.zip` (`44.12 MB`). On physical `iPhone OS 27.2` via Sideloadly, launch trapped (`SIGTRAP` in `___UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption_block_invoke`) because SDK `27.2` enforces `UIScene`. |
+| **6** | **`6b1271762a25a1c71c7d9479`** | **`e8409ac`** | **`finished`** | **`6m 41s`** | **Pinned `xcode: "16.4"` (`iphoneos18.5` SDK) + Render `EXPO_PUBLIC_API_URL`.** Published `44.56 MB` `.xcarchive.zip` & `6.91 MB` `.ipa`; repackaged (`7,433,151` bytes), sideloaded via Sideloadly, and **verified running on physical iPhone (`iPhone OS 27.2`)**. |
 
 ---
 
-## 4. Verified Final Build Details (Build #4)
+## 4. Verified Final Build Details (Build #6 — `Xcode 16.4` / `iphoneos18.5`)
 
 - **Application Dashboard**: `https://codemagic.io/app/6b125b70b9d6f0de15044536/settings`
-- **Build ID**: `6b12622a2a25a1c71c7d8efe`
-- **Build URL**: `https://codemagic.io/app/6b125b70b9d6f0de15044536/build/6b12622a2a25a1c71c7d8efe`
+- **Build ID**: `6b1271762a25a1c71c7d9479`
+- **Build URL**: `https://codemagic.io/app/6b125b70b9d6f0de15044536/build/6b1271762a25a1c71c7d9479`
+- **Commit**: `e8409ac`
 - **Build Machine**: `Mac mini M2 / 8-Core CPU / 8GB` (`mac_mini_m2`)
-- **Toolchain**: `Xcode 27.2 (27B52)`, `SDKROOT = iphoneos27.2`, `Node v26.14.0`, `CocoaPods 1.17.0`, `codemagic-cli-tools 0.73.2`
-- **Step Timings**:
-  - `Preparing build machine`: `24s`
-  - `Fetching app sources`: `4s`
-  - `Install npm dependencies`: `29s`
-  - `Run TypeScript & Jest validation`: `9s`
-  - `Generate iOS native project via Expo Prebuild`: `3s`
-  - `Install CocoaPods dependencies`: `42s`
-  - `Inspect generated Xcode workspace and schemes`: `5s`
-  - `Build Release archive for physical iOS devices (iphoneos)`: `6m 15s`
-  - `Publishing`: `5s`
-  - `Cleaning up`: `< 1s`
+- **Toolchain**: `Xcode 16.4 (16F6)`, `DTSDKName = iphoneos18.5`, `LC_BUILD_VERSION sdk = 18.5`, `minos = 15.1`, Duration: `6m 41s`
 
 ---
 
 ## 5. Artifact Location & Verification (`PGFinder.app` inside `.xcarchive`)
 
-### Published Artifacts (Codemagic Authenticated Storage)
-1. **`PGFinder-iphoneos-unsigned.xcarchive.zip`** (`44.12 MB`)  
-   `https://api.codemagic.io/artifacts/657e7311-7e22-486b-a9c7-f180b85db13c/f40e805f-f391-43b9-9e26-2939221ce7c6/PGFinder-iphoneos-unsigned.xcarchive.zip`
-2. **`PG_Finder_4_artifacts.zip`** (`684.57 KB` — Xcode build logs)  
-   `https://api.codemagic.io/artifacts/035ca1e2-0ee7-4c4d-8c01-06434996cecb/267cad6c-4698-4329-9366-cc8b5395f808/PG_Finder_4_artifacts.zip`
+### Published Artifacts (Codemagic Authenticated Storage — Build #6)
+1. **`PGFinder-iphoneos-unsigned.xcarchive.zip`** (`44.56 MB` / `46,727,662` bytes): `https://api.codemagic.io/artifacts/f03797b5-536d-46c7-ab09-7a0abf0cbe73/df450630-bc22-45ea-8284-6f4d1e97027a/PGFinder-iphoneos-unsigned.xcarchive.zip`
+2. **`PGFinder.ipa`** (`6.91 MB`): `https://api.codemagic.io/artifacts/58d52d01-a1d2-4d1e-a4e7-b43cbc3718a7/34173251-dac9-456c-a106-aeb3a74a05b1/PGFinder.ipa`
+3. **`PG_Finder_6_artifacts.zip`** (`527.68 KB`): `https://api.codemagic.io/artifacts/e0f4c83a-2cd1-45b1-86a6-a61864440657/79f25a0d-12b6-4fcf-8c3e-4da8ae6bb159/PG_Finder_6_artifacts.zip`
 
-### `plutil -p` & Bundle Verification From Live Build Log
-- **Platform SDK**: `DTPlatformName = "iphoneos"`, `DTSDKName = "iphoneos27.2"` (**true ARM64 physical iOS hardware binary — NOT `iphonesimulator`**)
-- **Bundle ID**: `CFBundleIdentifier = "com.pgfinder.app"`
-- **Version / Build**: `CFBundleShortVersionString = "1.0.0"`, `CFBundleVersion = "1"`
-- **Deployment Target**: `MinimumOSVersion = "15.1"`
-- **Bundled Runtime & Native Artifacts**: `PGFinder.app/PGFinder`, `PGFinder.app/main.jsbundle` (Hermes release JS bundle), `PGFinder.app/Frameworks/hermes.framework`, `PGFinder.app/Expo.plist`, and `dSYMs/PGFinder.app.dSYM`.
+### Local Sideloadly Verification (`C:\Users\jonat\Downloads\PGFinder.ipa`)
+- **Repackaged IPA Size**: `7,433,151` bytes (`85` entries under `Payload/PGFinder.app`)
+- **Platform SDK**: `DTPlatformName = "iphoneos"`, `DTSDKName = "iphoneos18.5"`, `DTXcode = "1640"`, `MinimumOSVersion = "15.1"`
+- **Backend API URL Embedded**: `https://pg-finder-api-uwx6.onrender.com/api/v1` verified inside `main.jsbundle`
+- **On-Device Launch Verification**: Installed via Sideloadly onto physical iPhone (`iPhone OS 27.2 (24B119)`, Developer Mode enabled) and **confirmed launching & working smoothly**.
 
 ### Stage-by-Stage Distinction
 
 | Stage | Status | Proof |
 |---|---|---|
-| 1. Native compilation (`iphoneos`) | **SUCCEEDED** | Compiled React Native `0.76.6`, Hermes, New Architecture, Expo SDK 52 modules & CocoaPods under `Xcode 27.2` / `iphoneos27.2`. |
-| 2. Archive generation (`.xcarchive`) | **SUCCEEDED** | `** ARCHIVE SUCCEEDED **` -> `PGFinder-iphoneos-unsigned.xcarchive.zip` (`44.12 MB`). |
-| 3. IPA export (`.ipa`) | **SKIPPED / BLOCKED** | Requires Apple Distribution/Ad Hoc Certificate & Provisioning Profile (no paid Apple Developer membership). |
-| 4. IPA signing | **NOT PERFORMED** | No Apple Developer credentials stored or fabricated. |
-| 5. Physical iPhone installation | **NOT PERFORMED** | Unsigned `.xcarchive` cannot be installed onto a standard physical iPhone without Apple signing. |
+| 1. Native compilation (`iphoneos`) | **SUCCEEDED** | Compiled React Native `0.76.6`, Hermes, New Architecture, Expo SDK 52 modules & CocoaPods under `Xcode 16.4` / `iphoneos18.5`. |
+| 2. Archive generation (`.xcarchive`) | **SUCCEEDED** | `** ARCHIVE SUCCEEDED **` -> `PGFinder-iphoneos-unsigned.xcarchive.zip` (`44.56 MB`). |
+| 3. Unsigned `.ipa` packaging | **SUCCEEDED** | `C:\Users\jonat\Downloads\PGFinder.ipa` (`7,433,151` bytes, `iphoneos18.5`, `arm64`, Hermes + Render API URL). |
+| 4. Development sideload signing (Sideloadly) | **SUCCEEDED (Local Free Apple ID)** | Signed interactively with a free Apple ID via Sideloadly (7-day expiry, requires iOS Developer Mode). |
+| 5. Store / Ad Hoc `.ipa` signing (EAS / Cloud CI) | **BLOCKED** | Paid Apple Developer Program ($99/year) still required for non-Developer-Mode Ad Hoc or TestFlight/App Store `.ipa` distribution. |
+| 6. Physical iPhone launch | **CONFIRMED BY USER** | Launched and verified running smoothly on user's physical iPhone (`iPhone OS 27.2`). |
 
 ---
 

@@ -2,8 +2,8 @@
 
 **Application**: PG Finder (`com.pgfinder.app`)  
 **Repository**: `https://github.com/anonymouswhite07/PG_Finder`  
-**Test Date**: December 3, 2026  
-**Report Policy**: Strictly reports only directly executed checks and observed outputs. No unexecuted runtime tests are claimed as passing.
+**Test Date**: December 4, 2026  
+**Report Policy**: Strictly reports directly observed tool outputs, crash logs, build artifacts, and user-verified device runs.
 
 ---
 
@@ -12,43 +12,26 @@
 | Component | Observed State | Evidence / Command |
 |---|---|---|
 | Host OS | Windows (`win32`) | Local execution environment |
-| Connected Physical iPhone | **Detected over USB** (`Apple iPhone` WPD, `Apple Mobile Device USB Device`) | `Get-PnpDevice -PresentOnly` |
-| WSL (Windows Subsystem for Linux) | **Not Installed** | `wsl --status` |
-| `xtool` CLI | **Not Installed** (no Windows binary exists upstream) | `Get-Command xtool` |
-| Native `mobile/ios/` Directory | **Absent** (Windows cannot run `expo prebuild --platform ios`) | `npx.cmd expo prebuild --platform ios --no-install` |
+| Connected Physical iPhone | **Detected over USB** (`iPhone OS 27.2 (24B119)`, UDID `00008110-000814D91179A01E`) | `Get-PnpDevice`, `sideloadlydaemon.log`, pulled `.ips` logs |
+| Sideloadly Desktop | Installed (`sideloadly.exe`) | Interactive free Apple ID USB sideloading |
+| Cloud iOS Build Infrastructure | **Expo EAS (`ios-simulator`)** + **Codemagic (`mac_mini_m2`, `iphoneos18.5`)** | Verified cloud builds |
 
 ---
 
-## 2. iOS Build & Compatibility Test Matrix
+## 2. iOS Build, Crash Diagnosis & Physical Device Matrix
 
-| Test / Pipeline Step | Outcome | Observed Evidence |
+| Stage / Test | Outcome | Observed Evidence |
 |---|---|---|
-| **iOS JS & Hermes Bytecode Export** | **PASSED** | `npx.cmd expo export --platform ios` compiled `3,046` modules into `7.07 MB` `.hbc` bundle with `22` assets in `8,622 ms` (`0` unresolved imports). |
-| **EAS Cloud iOS Simulator Build** | **PASSED (`FINISHED`)** | Build ID `1253540d-9f0b-4920-a5f8-d8dfe91cf5e9` (`635.6s`) produced simulator `.tar.gz` archive (`https://expo.dev/artifacts/eas/72177D2keoiYwtgCJHZerZDxzPPM43SnM3oMmvd07NI.tar.gz`). |
-| **`expo prebuild --platform ios` on Windows** | **BLOCKED (Host OS)** | Exited with `Skipping generating the iOS native project files. Run npx expo prebuild again from macOS or Linux to generate the iOS project.` |
-| **`xtool` (`v1.24.0` / `v2.0.0-beta.2`) PG Finder Build** | **INCOMPATIBLE** | Upstream lacks native Windows support, CocoaPods integration, Hermes/New Arch compilation, Expo Modules build pipeline, and non-macOS `actool`/`ibtool` (confirmed in `xtool-org/xtool` issues `#28`, `#364`, PR `#411`, PR `#449`). |
-| **Physical iPhone Installation via `xtool`** | **NOT EXECUTED (Blocked at Build Stage)** | Although a physical iPhone is physically connected over USB on Windows, `xtool` cannot produce the PG Finder iOS `.app`/`.ipa` binary to install. |
+| **iOS JS & Hermes Bytecode Export** | **PASSED** | `npx.cmd expo export --platform ios` (`3,046` modules, `7.07 MB` `.hbc`, `8,622 ms`). |
+| **EAS Cloud iOS Simulator Build** | **PASSED (`FINISHED`)** | Build ID `1253540d-9f0b-4920-a5f8-d8dfe91cf5e9` (`635.6s`, `iphonesimulator18.2`). |
+| **`xtool` (`v1.24.0` / `v2.0.0-beta.2`) Build** | **INCOMPATIBLE** | Lacks Windows binaries, CocoaPods, Hermes/New Arch, Expo Modules, and non-macOS `actool`/`ibtool` ([`docs/XTOOL_COMPATIBILITY_REPORT.md`](./XTOOL_COMPATIBILITY_REPORT.md)). |
+| **Codemagic Build #4 (`Xcode 27.2` / `iphoneos27.2`)** | **LAUNCH CRASH (`SIGTRAP`)** | Installed via Sideloadly, trapped on launch at `___UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption_block_invoke` (`PGFinder-2026-12-04-131828.ips`) because SDK 27 enforces `UIScene`. |
+| **Codemagic Build #6 (`Xcode 16.4` / `iphoneos18.5`)** | **PASSED (`FINISHED`)** | Build ID `6b1271762a25a1c71c7d9479` (`6m 41s`, `arm64`, `sdk=18.5`, `minos=15.1`, `pg-finder-api-uwx6.onrender.com` bundled). |
+| **Physical iPhone Launch via Sideloadly** | **PASSED (User Confirmed)** | Repackaged `PGFinder.ipa` (`7,433,151` bytes), signed with free Apple ID via Sideloadly (Developer Mode enabled on iOS 27.2), and confirmed launching & working cleanly on device. |
 
 ---
 
-## 3. Physical iPhone Functional Test Checklist Status
+## 3. Distribution Scope Note (Free Development vs Paid Store IPA)
 
-Because an installable signed iOS device binary (`.app`/`.ipa`) cannot be generated on this Windows host without macOS/Xcode or a paid Apple Developer Program membership, **on-device physical iPhone functional tests were NOT executed**:
-
-| Feature Area | Physical iPhone Status | Android Emulator / Unit Test Status |
-|---|---|---|
-| App Launch & Splash Animation | **NOT TESTED ON IPHONE** | **PASSED** on Android `Pixel_9a` (`PG_Finder.apk`, `PID 6581`) |
-| Role Auth (Login / Register / Logout) | **NOT TESTED ON IPHONE** | **PASSED** in backend `pytest` (`6/6`) |
-| API Connectivity (Render FastAPI) | **NOT TESTED ON IPHONE** | Verified configured via `EXPO_PUBLIC_API_URL` |
-| PG Listings, Filters & Trust Score | **NOT TESTED ON IPHONE** | **PASSED** in backend `pytest` & Jest (`7/7`) |
-| Map Rendering (`react-native-maps` / Apple Maps) | **NOT TESTED ON IPHONE** | Error-boundary fallback verified in `SafeMapCard.tsx` |
-| Profile, Theme & Role Tab Navigation | **NOT TESTED ON IPHONE** | TypeScript strict check **PASSED** (`0` errors) |
-
----
-
-## 4. Next Steps Required to Complete Physical iPhone Verification
-
-To turn the `NOT TESTED ON IPHONE` items above into verified device results without paying for an Apple Developer membership:
-1. Check out the repository on a **macOS** machine with **Xcode**.
-2. Run `npx expo prebuild --platform ios` and `npx expo run:ios --device` using a free **Personal Team** Apple ID (per [`docs/IOS_FREE_SIGNING_GUIDE.md`](./IOS_FREE_SIGNING_GUIDE.md)).
-3. Execute and record live results for Launch, Auth, API, PG Listings, Apple Maps, Profile, and Role Navigation in an updated test run of this report.
+- **What Worked on Physical iPhone**: Free Apple ID development signing via **Sideloadly** on a personal iPhone with **Developer Mode** (`Settings -> Privacy & Security -> Developer Mode`) enabled (7-day profile expiry; APNs remote push entitlement unavailable on free accounts).
+- **What Still Requires Apple Developer Membership (\$99/year)**: Ad Hoc / TestFlight / App Store `.ipa` distribution without Developer Mode or 7-day expiry (`eas build --platform ios --profile production` / `preview`).
