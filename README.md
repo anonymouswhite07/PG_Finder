@@ -36,6 +36,7 @@ j:\PG APP\
 │   └── __tests__/           # Jest + React Native Testing Library tests
 └── docs/
     ├── ARCHITECTURE.md      # System architecture, 12-table DB schema, API contract
+    ├── PROJECT_REPORT.md    # Complete end-to-end project documentation & report
     └── TESTING_REPORT.md    # Automated test results & verification summary
 ```
 
@@ -62,7 +63,8 @@ copy .env.example .env
 alembic upgrade head
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
-- Swagger API Docs: `http://localhost:8000/docs`
+- **Swagger API Docs**: `http://localhost:8000/docs` (or `/docs` on your Render deployment)
+- **Health / Root**: `GET /` and `GET /health`
 - Run backend tests: `pytest -v`
 
 ### Mobile (React Native / Expo)
