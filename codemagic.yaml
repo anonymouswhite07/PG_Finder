@@ -109,11 +109,35 @@ workflows:
               echo "ERROR: Expected .app bundle inside $ARCHIVE_PATH/Products/Applications"
               exit 1
             fi
+
+            TMP_IPA_DIR="$CM_BUILD_DIR/mobile/ios/build/tmp_ipa"
+            IPA_PATH="$CM_BUILD_DIR/mobile/ios/build/PGFinder.ipa"
+            rm -rf "$TMP_IPA_DIR" "$IPA_PATH"
+            mkdir -p "$TMP_IPA_DIR/Payload"
+            cp -R "$APP_BUNDLE" "$TMP_IPA_DIR/Payload/"
+            (cd "$TMP_IPA_DIR" && zip -qry "$IPA_PATH" Payload)
+            rm -rf "$TMP_IPA_DIR"
+
+            echo "=== Verified Unsigned IPA Artifact ==="
+            echo "IPA_PATH=$IPA_PATH"
+            ls -lh "$IPA_PATH"
+            stat -f "IPA_BYTES=%z" "$IPA_PATH"
+            unzip -l "$IPA_PATH" | grep -E "Payload/[^/]+\.app/?$|Payload/[^/]+\.app/(Info\.plist|PGFinder|main\.jsbundle)$|Frameworks/hermes\.framework/$" | head -n 20
+
             echo "=== Verified iphoneos App Bundle Info.plist ==="
             plutil -p "$APP_BUNDLE/Info.plist" | grep -E "CFBundleIdentifier|CFBundleShortVersionString|CFBundleVersion|DTPlatformName|DTSDKName|MinimumOSVersion" || true
+
+            echo "=== Verified Architecture & Signing Status ==="
+            EXEC_NAME=$(plutil -extract CFBundleExecutable raw -o - "$APP_BUNDLE/Info.plist")
+            echo "Executable: $EXEC_NAME"
+            file "$APP_BUNDLE/$EXEC_NAME"
+            lipo -info "$APP_BUNDLE/$EXEC_NAME"
+            otool -l "$APP_BUNDLE/$EXEC_NAME" | grep -A 4 -E "LC_BUILD_VERSION|LC_VERSION_MIN_IPHONEOS" || true
+            codesign -dvvv "$APP_BUNDLE" 2>&1 || true
+
             ls -la "$APP_BUNDLE/Frameworks" || true
-            (cd "$CM_BUILD_DIR/mobile/ios/build" && zip -r "${DETECTED_SCHEME}-iphoneos-unsigned.xcarchive.zip" "${DETECTED_SCHEME}.xcarchive")
-            echo "IPA export skipped: signed device-installable IPA requires Apple Distribution Certificate and Provisioning Profile."
+            (cd "$CM_BUILD_DIR/mobile/ios/build" && zip -qry "${DETECTED_SCHEME}-iphoneos-unsigned.xcarchive.zip" "${DETECTED_SCHEME}.xcarchive")
+            echo "Created UNSIGNED PGFinder.ipa (no Apple Distribution Certificate / Provisioning Profile; requires signing before standard iPhone installation)."
           fi
     artifacts:
       - $CM_BUILD_DIR/mobile/ios/build/*.ipa
